@@ -13,6 +13,7 @@ export const manualTriggerExecutor: NodeExecutor<ManualTriggerData> = async ({
     manualTriggerChannel().status({
       nodeId,
       status: "loading",
+      executionContext: context,
     })
   );
   const result = await step.run("manual-trigger", async () => context);
@@ -21,6 +22,7 @@ export const manualTriggerExecutor: NodeExecutor<ManualTriggerData> = async ({
     manualTriggerChannel().status({
       nodeId,
       status: "success",
+      executionContext: result,
     })
   );
 

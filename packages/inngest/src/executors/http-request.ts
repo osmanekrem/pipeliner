@@ -28,6 +28,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
     httpRequestChannel().status({
       nodeId,
       status: "loading",
+      executionContext: context,
     })
   );
 
@@ -36,6 +37,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
       httpRequestChannel().status({
         nodeId,
         status: "error",
+        executionContext: context,
       })
     );
     throw new NonRetriableError("HTTP Request: Endpoint is required");
@@ -46,6 +48,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
       httpRequestChannel().status({
         nodeId,
         status: "error",
+        executionContext: context,
       })
     );
     throw new NonRetriableError(
@@ -58,6 +61,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
       httpRequestChannel().status({
         nodeId,
         status: "error",
+        executionContext: context,
       })
     );
     throw new NonRetriableError("HTTP Request: Method is not configured");
@@ -110,6 +114,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
         httpRequestChannel().status({
           nodeId,
           status: "error",
+          executionContext: context,
         })
       );
       throw new NonRetriableError("HTTP Request: Failed to execute", {
@@ -122,6 +127,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
     httpRequestChannel().status({
       nodeId,
       status: "success",
+      executionContext: result,
     })
   );
 
