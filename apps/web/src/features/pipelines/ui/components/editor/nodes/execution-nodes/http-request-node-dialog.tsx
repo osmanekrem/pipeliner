@@ -96,7 +96,7 @@ export default function HttpRequestNodeDialog({
       <DialogContent className="max-h-[600px] max-w-[600px] overflow-visible p-0">
         <div className="relative flex h-full">
           {/* Left Panel - Available Keys (extends left, flexible width) */}
-          <div className="absolute right-full mr-4 flex h-full max-h-[600px] min-w-[300px] max-w-[400px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
+          <div className="absolute right-full mr-4 flex h-full max-h-[600px] min-w-[300px] max-w-[300px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
             <AvailableKeysPanel
               currentNodeId={nodeId}
               edges={edges}
@@ -245,7 +245,7 @@ export default function HttpRequestNodeDialog({
           </div>
 
           {/* Right Panel - Current Node Output (extends right, flexible width) */}
-          <div className="absolute left-full ml-4 flex h-full max-h-[600px] min-w-[300px] max-w-[400px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
+          <div className="absolute left-full ml-4 flex h-full max-h-[600px] min-w-[300px] max-w-[300px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
             <CurrentNodeOutputPanel
               executionContext={executionContext}
               variableName={watchVariableName}
