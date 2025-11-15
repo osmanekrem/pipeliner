@@ -18,7 +18,7 @@ export function CurrentNodeOutputPanel({
   if (!variableName) {
     return (
       <div className="flex h-full flex-col">
-        <div className="text-muted-foreground mb-2 text-xs font-semibold">
+        <div className="mb-2 font-semibold text-muted-foreground text-xs">
           Node Output
         </div>
         <div className="text-muted-foreground text-xs">
@@ -34,14 +34,14 @@ export function CurrentNodeOutputPanel({
   return (
     <div className="flex h-full flex-col">
       <div className="mb-3 flex items-center justify-between">
-        <div className="text-muted-foreground text-xs font-semibold">
+        <div className="font-semibold text-muted-foreground text-xs">
           Node Output
         </div>
         {hasOutput && (
           <div className="flex gap-1 rounded-md border border-border bg-muted/50 p-0.5">
             <button
               className={cn(
-                "rounded px-2 py-0.5 text-[10px] font-medium transition-colors",
+                "rounded px-2 py-0.5 font-medium text-[10px] transition-colors",
                 viewMode === "tree"
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -53,7 +53,7 @@ export function CurrentNodeOutputPanel({
             </button>
             <button
               className={cn(
-                "rounded px-2 py-0.5 text-[10px] font-medium transition-colors",
+                "rounded px-2 py-0.5 font-medium text-[10px] transition-colors",
                 viewMode === "json"
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -74,18 +74,18 @@ export function CurrentNodeOutputPanel({
               variableName={variableName}
             />
           ) : (
-            <div className="bg-muted/30 border-border rounded border p-4">
-              <pre className="text-foreground overflow-auto text-xs font-mono">
+            <div className="rounded border border-border bg-muted/30 p-4">
+              <pre className="overflow-auto font-mono text-foreground text-xs">
                 {JSON.stringify(outputValue, null, 2)}
               </pre>
             </div>
           )
         ) : (
-          <div className="bg-muted/30 border-border rounded border p-4">
+          <div className="rounded border border-border bg-muted/30 p-4">
             <div className="text-muted-foreground text-xs">
               <div className="mb-2">
                 Output will be available as:{" "}
-                <code className="text-foreground font-mono">
+                <code className="font-mono text-foreground">
                   {`{{${variableName}}}`}
                 </code>
               </div>
@@ -99,4 +99,3 @@ export function CurrentNodeOutputPanel({
     </div>
   );
 }
-
