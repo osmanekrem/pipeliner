@@ -1,9 +1,14 @@
 import { Loader2 } from "lucide-react";
 
-export default function Loader() {
-	return (
-		<div className="flex h-full items-center justify-center pt-8">
-			<Loader2 className="animate-spin" />
-		</div>
-	);
+type LoaderProps = {
+  message?: string;
+};
+
+export default function Loader({ message }: LoaderProps) {
+  return (
+    <div className="flex h-full flex-1 flex-col items-center justify-center gap-y-4">
+      <Loader2 className="size-6 animate-spin text-muted-foreground" />
+      {message && <p className="text-muted-foreground text-sm">{message}</p>}
+    </div>
+  );
 }

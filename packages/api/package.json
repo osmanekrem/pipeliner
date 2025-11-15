@@ -22,12 +22,18 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "@trpc/server": "catalog:",
-    "@trpc/client": "catalog:",
-    "hono": "catalog:",
-    "dotenv": "catalog:",
-    "zod": "catalog:",
     "@osman-boru/auth": "workspace:*",
-    "@osman-boru/db": "workspace:*"
+    "@osman-boru/db": "workspace:*",
+    "@osman-boru/inngest-client": "workspace:*",
+    "@osman-boru/validation": "workspace:*",
+    "@trpc/client": "catalog:",
+    "@trpc/server": "catalog:",
+    "dotenv": "catalog:",
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "inngest": "^3.45.1",
+    "pg": "catalog:",
+    "random-word-slugs": "^0.1.7",
+    "zod": "catalog:"
   }
 }

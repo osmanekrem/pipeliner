@@ -19,11 +19,19 @@
       "!**/.alchemy",
       "!**/.svelte-kit",
       "!**/wrangler.jsonc",
-      "!**/.source"
+      "!**/.source",
+      "!apps/web/src/components/ui"
     ]
   },
-  "extends": [
-    "ultracite/core",
-    "ultracite/react"
-  ]
+  "extends": ["ultracite/core", "ultracite/react"],
+  "linter": {
+    "rules": {
+      "style": {
+        "useExportType": "off"
+      },
+      "performance": {
+        "noBarrelFile": "off"
+      }
+    }
+  }
 }

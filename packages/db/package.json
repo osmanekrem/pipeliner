@@ -32,9 +32,10 @@
     "typescript": "^5"
   },
   "dependencies": {
-    "drizzle-orm": "^0.44.2",
-    "pg": "^8.14.1",
+    "drizzle-orm": "catalog:",
+    "pg": "catalog:",
     "dotenv": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@osman-boru/validation": "workspace:*"
   }
 }

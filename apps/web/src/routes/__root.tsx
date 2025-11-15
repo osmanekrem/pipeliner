@@ -1,61 +1,71 @@
-import Header from "@/components/header";
-import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
-import type { trpc } from "@/utils/trpc";
 import type { QueryClient } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
-	HeadContent,
-	Outlet,
-	createRootRouteWithContext,
+  createRootRouteWithContext,
+  HeadContent,
+  Outlet,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
+import type { trpc } from "@/utils/trpc";
 import "../index.css";
+import { Provider } from "jotai";
+import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
+import { authQueries } from "@/features/auth/lib/queries";
 
-export interface RouterAppContext {
-	trpc: typeof trpc;
-	queryClient: QueryClient;
-}
+export type RouterAppContext = {
+  trpc: typeof trpc;
+  queryClient: QueryClient;
+};
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
-	component: RootComponent,
-	head: () => ({
-		meta: [
-			{
-				title: "osman-boru",
-			},
-			{
-				name: "description",
-				content: "osman-boru is a web application",
-			},
-		],
-		links: [
-			{
-				rel: "icon",
-				href: "/favicon.ico",
-			},
-		],
-	}),
+  component: RootComponent,
+  beforeLoad: async ({ context }) => {
+    const { data: userSession } = await context.queryClient.fetchQuery(
+      authQueries.user()
+    );
+
+    return { userSession };
+  },
+  head: () => ({
+    meta: [
+      {
+        title: "osman-boru",
+      },
+      {
+        name: "description",
+        content: "osman-boru is a web application",
+      },
+    ],
+    links: [
+      {
+        rel: "icon",
+        href: "/favicon.ico",
+      },
+    ],
+  }),
 });
 
 function RootComponent() {
-	return (
-		<>
-			<HeadContent />
-			<ThemeProvider
-				attribute="class"
-				defaultTheme="dark"
-				disableTransitionOnChange
-				storageKey="vite-ui-theme"
-			>
-				<div className="grid grid-rows-[auto_1fr] h-svh">
-					<Header />
-					<Outlet />
-				</div>
-				<Toaster richColors />
-			</ThemeProvider>
-			<TanStackRouterDevtools position="bottom-left" />
-			<ReactQueryDevtools position="bottom" buttonPosition="bottom-right" />
-		</>
-	);
+  return (
+    <NuqsAdapter>
+      <HeadContent />
+      <ThemeProvider
+        attribute="class"
+        defaultTheme="dark"
+        disableTransitionOnChange
+        storageKey="vite-ui-theme"
+      >
+        <Provider>
+          <div className="flex h-svh flex-1 flex-col">
+            <Outlet />
+          </div>
+        </Provider>
+        <Toaster richColors />
+      </ThemeProvider>
+      <TanStackRouterDevtools position="bottom-left" />
+      <ReactQueryDevtools buttonPosition="bottom-right" position="bottom" />
+    </NuqsAdapter>
+  );
 }

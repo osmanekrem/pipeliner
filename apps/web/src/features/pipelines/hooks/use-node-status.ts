@@ -1,0 +1,54 @@
+import { useInngestSubscription } from "@inngest/realtime/hooks";
+import type { NodeType } from "@osman-boru/validation";
+import { useEffect, useState } from "react";
+import { tokenFetcher } from "./token-fetcher";
+
+type UseNodeStatusProps = {
+  nodeId: string;
+  channel: string;
+  topic: string;
+  nodeType: NodeType;
+};
+export function useNodeStatus({
+  nodeId,
+  channel,
+  topic,
+  nodeType,
+}: UseNodeStatusProps) {
+  const [status, setStatus] = useState<
+    "initial" | "loading" | "success" | "error"
+  >("initial");
+  const { data } = useInngestSubscription({
+    refreshToken: () => tokenFetcher(nodeType),
+    enabled: true,
+  });
+
+  useEffect(() => {
+    if (!data?.length) {
+      return;
+    }
+    const latestMessage = data
+      .filter(
+        (message) =>
+          message?.kind === "data" &&
+          message.channel === channel &&
+          message.topic === topic &&
+          message.data?.nodeId === nodeId
+      )
+      .sort((a, b) => {
+        if (a?.kind === "data" && b?.kind === "data") {
+          return (
+            new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+          );
+        }
+        return 0;
+      })[0];
+
+    if (latestMessage?.kind === "data") {
+      console.log("latestMessage", latestMessage);
+      setStatus(latestMessage.data.status);
+    }
+  }, [data, nodeId, channel, topic]);
+
+  return status;
+}

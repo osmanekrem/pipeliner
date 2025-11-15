@@ -1,0 +1,1 @@
+export { inngestServe } from "./serve";

@@ -1,0 +1,12 @@
+import type { Realtime } from "@inngest/realtime";
+import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
+import { fetchHttpRequestToken } from "./fetch-http-request-token";
+import { fetchManualTriggerToken } from "./fetch-manual-trigger-token";
+
+export const tokenRegistry: Record<
+  NodeType,
+  () => Promise<Realtime.Subscribe.Token>
+> = {
+  [nodeTypeSchema.enum.MANUAL_TRIGGER]: fetchManualTriggerToken,
+  [nodeTypeSchema.enum.HTTP_REQUEST]: fetchHttpRequestToken,
+} as const;

@@ -18,7 +18,9 @@
     "zod": "catalog:",
     "@osman-boru/api": "workspace:*",
     "@osman-boru/auth": "workspace:*",
-    "@osman-boru/db": "workspace:*"
+    "@osman-boru/db": "workspace:*",
+    "@osman-boru/validation": "workspace:*",
+    "@osman-boru/inngest": "workspace:*"
   },
   "devDependencies": {
     "typescript": "catalog:",
