@@ -1,4 +1,5 @@
 import { Link, useMatches } from "@tanstack/react-router";
+import React from "react";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -7,7 +8,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "../ui/breadcrumb";
-
 export default function Breadcrumbs() {
   const matches = useMatches();
 
@@ -28,20 +28,24 @@ export default function Breadcrumbs() {
           const isLast = index === breadcrumbItems.length - 1;
           if (isLast) {
             return crumbComponent ? (
-              crumbComponent
+              <React.Fragment key={`breadcrum-item-${index.toString()}`}>
+                {crumbComponent}
+              </React.Fragment>
             ) : (
-              <BreadcrumbPage key={href}>{label}</BreadcrumbPage>
+              <BreadcrumbPage key={`breadcrum-item-${index.toString()}`}>
+                {label}
+              </BreadcrumbPage>
             );
           }
           return (
-            <>
-              <BreadcrumbItem key={href}>
+            <React.Fragment key={`breadcrum-item-${index.toString()}`}>
+              <BreadcrumbItem>
                 <BreadcrumbLink asChild>
                   <Link to={href}>{label}</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
-            </>
+            </React.Fragment>
           );
         })}
       </BreadcrumbList>
