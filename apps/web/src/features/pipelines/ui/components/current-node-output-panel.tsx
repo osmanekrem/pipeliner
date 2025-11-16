@@ -86,7 +86,7 @@ export function CurrentNodeOutputPanel({
               <div className="mb-2">
                 Output will be available as:{" "}
                 <code className="font-mono text-foreground">
-                  {`{{${variableName}}}`}
+                  {`${variableName}`}
                 </code>
               </div>
               <div className="text-[10px]">

@@ -9,7 +9,12 @@ type ContextTreeProps = {
   path?: string;
 };
 
-function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps) {
+function ContextTreeItem({
+  value,
+  name,
+  level = 0,
+  path = "",
+}: ContextTreeProps) {
   const [isExpanded, setIsExpanded] = useState(level < 2); // Auto-expand first 2 levels
   const currentPath = path ? `${path}.${name}` : name;
   const indent = level * 16;
@@ -22,8 +27,11 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
 
   if (value === null) {
     return (
-      <div className="flex items-center gap-1 py-0.5 text-xs" style={{ paddingLeft: `${indent}px` }}>
-        <span className="text-muted-foreground font-medium">{name}:</span>
+      <div
+        className="flex items-center gap-1 py-0.5 text-xs"
+        style={{ paddingLeft: `${indent}px` }}
+      >
+        <span className="font-medium text-muted-foreground">{name}:</span>
         <span className="text-muted-foreground italic">null</span>
       </div>
     );
@@ -31,8 +39,11 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
 
   if (value === undefined) {
     return (
-      <div className="flex items-center gap-1 py-0.5 text-xs" style={{ paddingLeft: `${indent}px` }}>
-        <span className="text-muted-foreground font-medium">{name}:</span>
+      <div
+        className="flex items-center gap-1 py-0.5 text-xs"
+        style={{ paddingLeft: `${indent}px` }}
+      >
+        <span className="font-medium text-muted-foreground">{name}:</span>
         <span className="text-muted-foreground italic">undefined</span>
       </div>
     );
@@ -42,7 +53,7 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
     return (
       <div>
         <div
-          className="flex cursor-pointer items-center gap-1 py-0.5 text-xs hover:bg-muted/50 rounded"
+          className="flex cursor-pointer items-center gap-1 rounded py-0.5 text-xs hover:bg-muted/50"
           onClick={handleToggle}
           style={{ paddingLeft: `${indent}px` }}
         >
@@ -52,8 +63,8 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
               isExpanded && "rotate-90"
             )}
           />
-          <span className="text-muted-foreground font-medium">{name}:</span>
-          <span className="text-muted-foreground text-[10px]">
+          <span className="font-medium text-muted-foreground">{name}:</span>
+          <span className="text-[10px] text-muted-foreground">
             Array({value.length})
           </span>
         </div>
@@ -61,7 +72,7 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
           <div>
             {value.length === 0 ? (
               <div
-                className="text-muted-foreground italic text-xs py-0.5"
+                className="py-0.5 text-muted-foreground text-xs italic"
                 style={{ paddingLeft: `${indent + 20}px` }}
               >
                 (empty)
@@ -88,7 +99,7 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
     return (
       <div>
         <div
-          className="flex cursor-pointer items-center gap-1 py-0.5 text-xs hover:bg-muted/50 rounded"
+          className="flex cursor-pointer items-center gap-1 rounded py-0.5 text-xs hover:bg-muted/50"
           onClick={handleToggle}
           style={{ paddingLeft: `${indent}px` }}
         >
@@ -98,8 +109,8 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
               isExpanded && "rotate-90"
             )}
           />
-          <span className="text-muted-foreground font-medium">{name}:</span>
-          <span className="text-muted-foreground text-[10px]">
+          <span className="font-medium text-muted-foreground">{name}:</span>
+          <span className="text-[10px] text-muted-foreground">
             Object{entries.length > 0 ? ` (${entries.length})` : ""}
           </span>
         </div>
@@ -107,7 +118,7 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
           <div>
             {entries.length === 0 ? (
               <div
-                className="text-muted-foreground italic text-xs py-0.5"
+                className="py-0.5 text-muted-foreground text-xs italic"
                 style={{ paddingLeft: `${indent + 20}px` }}
               >
                 (empty)
@@ -140,11 +151,11 @@ function ContextTreeItem({ value, name, level = 0, path = "" }: ContextTreeProps
       className="flex items-center gap-1 py-0.5 text-xs"
       style={{ paddingLeft: `${indent}px` }}
     >
-      <span className="text-muted-foreground font-medium">{name}:</span>
-      <code className="text-foreground font-mono text-[11px] bg-muted px-1 py-0.5 rounded">
+      <span className="font-medium text-muted-foreground">{name}:</span>
+      <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
         {displayValue}
       </code>
-      <span className="text-muted-foreground text-[10px]">
+      <span className="text-[10px] text-muted-foreground">
         ({typeof value})
       </span>
     </div>
@@ -175,15 +186,14 @@ export function ContextTreeView({
   }
 
   return (
-    <div className="bg-muted/30 border-border rounded-md border p-2 max-h-64 overflow-auto">
+    <div className="max-h-64 overflow-auto rounded-md border border-border bg-muted/30 p-2">
       <div className="mb-2 flex items-center gap-2">
-        <code className="text-foreground font-mono text-xs font-semibold">
-          {`{{${variableName}}}`}
+        <code className="font-mono font-semibold text-foreground text-xs">
+          {`$('${variableName}')`}
         </code>
-        <span className="text-muted-foreground text-[10px]">structure:</span>
+        <span className="text-[10px] text-muted-foreground">structure:</span>
       </div>
-      <ContextTreeItem name={variableName} value={value} level={0} />
+      <ContextTreeItem level={0} name={variableName} value={value} />
     </div>
   );
 }
-

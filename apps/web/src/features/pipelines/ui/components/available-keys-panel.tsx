@@ -1,8 +1,8 @@
+import type { Edge, Node } from "@xyflow/react";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
-import type { Edge, Node } from "@xyflow/react";
 import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
+import { cn } from "@/lib/utils";
 
 type AvailableKeysPanelProps = {
   currentNodeId: string;
@@ -35,7 +35,7 @@ function KeysTreeItem({
       return (
         <div>
           <div
-            className="flex cursor-pointer items-center gap-1 py-1 text-xs hover:bg-muted/50 rounded"
+            className="flex cursor-pointer items-center gap-1 rounded py-1 text-xs hover:bg-muted/50"
             onClick={() => setIsExpanded(!isExpanded)}
             style={{ paddingLeft: `${indent}px` }}
           >
@@ -45,10 +45,10 @@ function KeysTreeItem({
                 isExpanded && "rotate-90"
               )}
             />
-            <code className="text-foreground font-mono font-medium">
+            <code className="font-medium font-mono text-foreground">
               {name}
             </code>
-            <span className="text-muted-foreground text-[10px]">
+            <span className="text-[10px] text-muted-foreground">
               [Array({value.length})]
             </span>
           </div>
@@ -87,7 +87,7 @@ function KeysTreeItem({
       return (
         <div>
           <div
-            className="flex cursor-pointer items-center gap-1 py-1 text-xs hover:bg-muted/50 rounded"
+            className="flex cursor-pointer items-center gap-1 rounded py-1 text-xs hover:bg-muted/50"
             onClick={() => setIsExpanded(!isExpanded)}
             style={{ paddingLeft: `${indent}px` }}
           >
@@ -97,11 +97,11 @@ function KeysTreeItem({
                 isExpanded && "rotate-90"
               )}
             />
-            <code className="text-foreground font-mono font-medium">
+            <code className="font-medium font-mono text-foreground">
               {name}
             </code>
             {entries.length > 0 && (
-              <span className="text-muted-foreground text-[10px]">
+              <span className="text-[10px] text-muted-foreground">
                 ({entries.length} keys)
               </span>
             )}
@@ -145,8 +145,8 @@ function KeysTreeItem({
         className="flex items-center gap-1 py-1 text-xs"
         style={{ paddingLeft: `${indent}px` }}
       >
-        <code className="text-foreground font-mono font-medium">{name}</code>
-        <span className="text-muted-foreground text-[10px]">
+        <code className="font-medium font-mono text-foreground">{name}</code>
+        <span className="text-[10px] text-muted-foreground">
           ({typeof value})
         </span>
       </div>
@@ -161,11 +161,7 @@ export function AvailableKeysPanel({
   edges,
   executionContext,
 }: AvailableKeysPanelProps) {
-  const availableVariables = getAvailableVariables(
-    currentNodeId,
-    nodes,
-    edges
-  );
+  const availableVariables = getAvailableVariables(currentNodeId, nodes, edges);
 
   // Get all keys from execution context for available variables
   const contextKeys = new Map<string, unknown>();
@@ -182,7 +178,7 @@ export function AvailableKeysPanel({
   if (contextKeys.size === 0 && availableVariables.length === 0) {
     return (
       <div className="flex h-full flex-col">
-        <div className="text-muted-foreground mb-2 text-xs font-semibold">
+        <div className="mb-2 font-semibold text-muted-foreground text-xs">
           Available Keys
         </div>
         <div className="text-muted-foreground text-xs">
@@ -194,28 +190,28 @@ export function AvailableKeysPanel({
 
   return (
     <div className="flex h-full flex-col">
-      <div className="text-muted-foreground mb-3 text-xs font-semibold">
+      <div className="mb-3 font-semibold text-muted-foreground text-xs">
         Available Keys
       </div>
       <div className="flex-1 space-y-3 overflow-auto">
         {availableVariables.map((variable) => {
           const value = contextKeys.get(variable.name);
           return (
-            <div key={variable.name} className="space-y-1">
+            <div className="space-y-1" key={variable.name}>
               <div className="flex items-center gap-2">
-                <code className="text-foreground font-mono text-xs font-semibold">
-                  {`{{${variable.name}}}`}
+                <code className="font-mono font-semibold text-foreground text-xs">
+                  {`$('${variable.name}')`}
                 </code>
-                <span className="text-muted-foreground text-[10px]">
+                <span className="text-[10px] text-muted-foreground">
                   from {variable.nodeLabel}
                 </span>
               </div>
               {value !== undefined ? (
-                <div className="bg-muted/30 border-border rounded border p-2">
+                <div className="rounded border border-border bg-muted/30 p-2">
                   <KeysTreeItem name="" value={value} />
                 </div>
               ) : (
-                <div className="text-muted-foreground text-[10px] italic">
+                <div className="text-[10px] text-muted-foreground italic">
                   (no execution data yet)
                 </div>
               )}
@@ -226,4 +222,3 @@ export function AvailableKeysPanel({
     </div>
   );
 }
-
