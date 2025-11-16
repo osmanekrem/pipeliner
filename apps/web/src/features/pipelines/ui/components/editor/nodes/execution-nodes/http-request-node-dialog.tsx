@@ -5,6 +5,7 @@ import {
 import { useForm, useStore } from "@tanstack/react-form";
 import type { Edge, Node } from "@xyflow/react";
 import { useEffect, useMemo } from "react";
+import ComputedInput from "@/components/computed-input";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -93,7 +94,7 @@ export default function HttpRequestNodeDialog({
 
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="max-h-[600px] max-w-[600px] overflow-visible p-0">
+      <DialogContent className="max-h-[600px] h-full max-w-[600px] overflow-visible p-0 flex flex-col">
         <div className="relative flex h-full">
           {/* Left Panel - Available Keys (extends left, flexible width) */}
           <div className="absolute right-full mr-4 flex h-full max-h-[600px] min-w-[300px] max-w-[300px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
@@ -121,8 +122,8 @@ export default function HttpRequestNodeDialog({
                 form.handleSubmit();
               }}
             >
-              <div className="flex h-full flex-col px-6">
-                <FieldSet>
+              <div className="flex h-full flex-col">
+                <FieldSet className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-visible! px-6">
                   <form.Field name="variableName">
                     {(field) => (
                       <Field>
@@ -185,11 +186,15 @@ export default function HttpRequestNodeDialog({
                     {(field) => (
                       <Field>
                         <FieldLabel htmlFor={field.name}>Endpoint</FieldLabel>
-                        <Input
+                        <ComputedInput
+                          currentNodeId={nodeId}
+                          edges={edges}
+                          executionContext={executionContext}
                           id={field.name}
                           name={field.name}
+                          nodes={nodes}
                           onBlur={field.handleBlur}
-                          onChange={(e) => field.handleChange(e.target.value)}
+                          onChange={(value) => field.handleChange(value)}
                           placeholder="https://api.example.com/users/{{httpResponse.data.id}}"
                           value={field.state.value}
                         />
@@ -227,7 +232,7 @@ export default function HttpRequestNodeDialog({
                     </form.Field>
                   )}
                 </FieldSet>
-                <DialogFooter className="mt-4 pb-6">
+                <DialogFooter className="mt-4 pb-6 px-6">
                   <form.Subscribe>
                     {(state) => (
                       <Button

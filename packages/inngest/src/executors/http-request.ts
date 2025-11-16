@@ -1,14 +1,9 @@
 import { httpRequestChannel } from "@osman-boru/inngest-client";
-import Handlebars from "handlebars";
+import { compileTemplate } from "@osman-boru/template";
 import { NonRetriableError } from "inngest";
 import type { Options as KyOptions } from "ky";
 import ky from "ky";
 import type { NodeExecutor } from "../types";
-
-Handlebars.registerHelper("jsonstr", (value) => {
-  const stringified = JSON.stringify(value, null, 2);
-  return new Handlebars.SafeString(stringified);
-});
 
 type HttpRequestData = {
   endpoint: string;
@@ -69,7 +64,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
 
   const result = await step.run("http-request", async () => {
     try {
-      const endpoint = Handlebars.compile(data.endpoint)(context);
+      const endpoint = compileTemplate(data.endpoint, context);
       const method = data.method;
 
       const options: KyOptions = {
@@ -77,14 +72,14 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
       };
 
       if (["POST", "PUT", "PATCH"].includes(method)) {
-        const body = Handlebars.compile(data.body ?? "{}")(context);
+        const body = compileTemplate(data.body ?? "{}", context);
         options.body = body;
         options.headers = {
           "Content-Type": "application/json",
         };
       }
 
-      const response = await ky(endpoint!, options);
+      const response = await ky(endpoint, options);
       const contentType = response.headers.get("content-type");
       let responseData: unknown;
       if (contentType?.includes("application/json")) {
@@ -101,9 +96,7 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
         },
       };
 
-      const compiledVariableName = Handlebars.compile(data.variableName)(
-        context
-      );
+      const compiledVariableName = compileTemplate(data.variableName, context);
 
       return {
         ...context,

@@ -1,0 +1,143 @@
+import type { Edge, Node } from "@xyflow/react";
+import type { ComponentProps } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { AdvancedCodeMirror, type AdvancedCodeMirrorRef } from "@/components/codemirror/components/codemirror";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
+
+export interface ComputedInputProps
+  extends Omit<ComponentProps<"input">, "onChange" | "value"> {
+  readonly value?: string;
+  readonly onChange?: (value: string) => void;
+  // Context props for computed mode
+  readonly currentNodeId?: string;
+  readonly nodes?: Node[];
+  readonly edges?: Edge[];
+  readonly executionContext?: Record<string, unknown>;
+}
+
+export default function ComputedInput({
+  value = "",
+  onChange,
+  currentNodeId,
+  nodes = [],
+  edges = [],
+  executionContext,
+  className,
+  ...inputProps
+}: ComputedInputProps) {
+  const [activeTab, setActiveTab] = useState<"fixed" | "computed">("fixed");
+  const codeMirrorRef = useRef<AdvancedCodeMirrorRef>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const shouldFocusRef = useRef(false);
+  const cursorPositionRef = useRef<number | null>(null);
+
+  // Determine if value contains expressions to auto-switch to computed tab
+  useEffect(() => {
+    if (value?.includes("{{") && value.includes("}}")) {
+      shouldFocusRef.current = true;
+      setActiveTab("computed");
+    }
+  }, [value]);
+
+  // Tab değiştiğinde ve computed tab aktif olduğunda focus ver
+  useEffect(() => {
+    if (activeTab === "computed" && shouldFocusRef.current) {
+      // Kısa bir gecikme ile focus ver (DOM'un güncellenmesi için)
+      const timeoutId = setTimeout(() => {
+        const cursorPos = cursorPositionRef.current;
+        codeMirrorRef.current?.focus(cursorPos ?? undefined);
+        shouldFocusRef.current = false;
+        cursorPositionRef.current = null;
+      }, 0);
+      return () => clearTimeout(timeoutId);
+    }
+  }, [activeTab]);
+
+  // Get available variables and build context for AdvancedCodeMirror
+  const availableVariables = useMemo(() => {
+    if (!currentNodeId || nodes.length === 0 || edges.length === 0) {
+      return [];
+    }
+    return getAvailableVariables(currentNodeId, nodes, edges);
+  }, [currentNodeId, nodes, edges]);
+
+  // Build previousNodeContext from executionContext and available variables
+  const previousNodeContext = useMemo(() => {
+    if (!executionContext) {
+      return;
+    }
+
+    const context: Record<string, unknown> = {};
+    for (const variable of availableVariables) {
+      const contextValue = executionContext[variable.name];
+      if (contextValue !== undefined) {
+        context[variable.name] = contextValue;
+      }
+    }
+    return Object.keys(context).length > 0 ? context : undefined;
+  }, [executionContext, availableVariables]);
+
+  // Build variables map for $() function
+  const variables = useMemo(() => {
+    if (!executionContext) {
+      return;
+    }
+
+    const vars: Record<string, unknown> = {};
+    for (const variable of availableVariables) {
+      const varValue = executionContext[variable.name];
+      if (varValue !== undefined) {
+        vars[variable.name] = varValue;
+      }
+    }
+    return Object.keys(vars).length > 0 ? vars : undefined;
+  }, [executionContext, availableVariables]);
+
+  const handleFixedChange = (e: { target: { value: string } }) => {
+    const newValue = e.target.value;
+    // Eğer {{}} içeriyorsa, cursor pozisyonunu kaydet
+    if (newValue.includes("{{") && newValue.includes("}}")) {
+      // Input'taki cursor pozisyonunu kaydet
+      if (inputRef.current) {
+        cursorPositionRef.current = inputRef.current.selectionStart ?? null;
+      }
+    }
+    onChange?.(newValue);
+  };
+
+  const handleComputedChange = (newValue: string) => {
+    onChange?.(newValue);
+  };
+
+  return (
+    <Tabs
+
+      className={className}
+      onValueChange={(val) => setActiveTab(val as "fixed" | "computed")}
+      value={activeTab}
+    >
+      <TabsList size="sm">
+        <TabsTrigger size="sm" value="fixed">Fixed</TabsTrigger>
+        <TabsTrigger size="sm" value="computed">Computed</TabsTrigger>
+      </TabsList>
+      <TabsContent value="fixed">
+        <Input
+          {...inputProps}
+          onChange={handleFixedChange}
+          ref={inputRef}
+          value={value}
+        />
+      </TabsContent>
+      <TabsContent value="computed">
+        <AdvancedCodeMirror
+          ref={codeMirrorRef}
+          context={previousNodeContext ?? {}}
+          onChange={handleComputedChange}
+          value={value}
+        />
+      </TabsContent>
+    </Tabs>
+  );
+}

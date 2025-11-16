@@ -26,8 +26,8 @@
     "@inngest/realtime": "^0.4.5",
     "@osman-boru/inngest-client": "workspace:*",
     "@osman-boru/db": "workspace:*",
+    "@osman-boru/template": "workspace:*",
     "@osman-boru/validation": "workspace:*",
-    "handlebars": "^4.7.8",
     "inngest": "^3.45.1",
     "ky": "^1.14.0",
     "toposort": "^2.0.2"
