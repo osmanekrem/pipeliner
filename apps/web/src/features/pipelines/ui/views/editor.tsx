@@ -14,8 +14,8 @@ import {
   Panel,
   ReactFlow,
 } from "@xyflow/react";
-import { useSetAtom } from "jotai";
-import { useCallback, useMemo, useState } from "react";
+import { useAtomValue, useSetAtom } from "jotai";
+import { useCallback, useMemo, useRef, useState } from "react";
 import "@xyflow/react/dist/style.css";
 import {
   nodeTypeSchema,
@@ -24,6 +24,10 @@ import {
 import { useTheme } from "@/components/theme-provider";
 import { Route } from "@/routes/__protected/pipelines/$id";
 import { editorAtom } from "../../lib/atoms";
+import {
+  normalizeNodes,
+  shouldCreateInitialNode,
+} from "../../lib/utils/node-management";
 import { AddNodeButton } from "../components/editor/add-node-button";
 import ExecutePipelineButton from "../components/editor/execute-pipeline-button";
 import { nodeComponents } from "../components/editor/node-types";
@@ -31,16 +35,55 @@ import { nodeComponents } from "../components/editor/node-types";
 export default function PipelineEditor() {
   const { data: pipeline } = Route.useLoaderData();
 
+  const editor = useAtomValue(editorAtom);
   const setEditor = useSetAtom(editorAtom);
   const { theme } = useTheme();
 
   const [nodes, setNodes] = useState<Node[]>(pipeline?.nodes ?? []);
   const [edges, setEdges] = useState<Edge[]>(pipeline?.edges ?? []);
+  const previousNodesRef = useRef<Node[]>(pipeline?.nodes ?? []);
 
   const onNodesChange = useCallback(
-    (changes: NodeChange[]) =>
-      setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
-    []
+    (changes: NodeChange[]) => {
+      setNodes((nodesSnapshot) => {
+        const updatedNodes = applyNodeChanges(changes, nodesSnapshot);
+        const previousNodes = previousNodesRef.current;
+        // Node'ları normalize et (INITIAL node kurallarını uygula)
+        let normalizedNodes = normalizeNodes(updatedNodes);
+
+        // Eğer INITIAL node oluşturulması gerekiyorsa
+        if (shouldCreateInitialNode(normalizedNodes)) {
+          const newInitialNode: Node = {
+            id: `initial-${Date.now()}`,
+            type: nodeTypeSchema.enum.INITIAL,
+            position: { x: 0, y: 0 },
+            data: { label: "INITIAL" },
+          };
+
+          normalizedNodes = [newInitialNode];
+        }
+
+        // Eğer INITIAL node oluşturulduysa (önceki node'larda INITIAL yoktu, şimdi var)
+        const hadInitialNode = previousNodes.some(
+          (node) => node.type === nodeTypeSchema.enum.INITIAL
+        );
+        const hasInitialNode = normalizedNodes.some(
+          (node) => node.type === nodeTypeSchema.enum.INITIAL
+        );
+
+        // INITIAL node yeni oluşturulduysa ve editor hazırsa, viewport'u odakla
+        if (!hadInitialNode && hasInitialNode && editor) {
+          // setTimeout ile bir sonraki render cycle'da çalıştır
+          setTimeout(() => {
+            editor.fitView({ padding: 0.2, duration: 300 });
+          }, 0);
+        }
+
+        previousNodesRef.current = normalizedNodes;
+        return normalizedNodes;
+      });
+    },
+    [editor]
   );
   const onEdgesChange = useCallback(
     (changes: EdgeChange[]) =>

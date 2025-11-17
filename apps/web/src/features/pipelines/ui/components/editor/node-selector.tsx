@@ -3,6 +3,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { useReactFlow } from "@xyflow/react";
 import { GlobeIcon, MousePointerIcon } from "lucide-react";
 import { useCallback } from "react";
+import { canAddNodeType } from "@/features/pipelines/lib/utils/node-management";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -53,11 +54,12 @@ export function NodeSelector({
 
   const handleNodeSelect = useCallback(
     (node: NodeTypeOption) => {
-      setNodes((nodes) => {
-        const hasInitialNode = nodes.some(
-          (n) => n.type === nodeTypeSchema.enum.INITIAL
-        );
+      // Node type'ı eklenebilir mi kontrol et
+      if (!canAddNodeType(node.type)) {
+        return;
+      }
 
+      setNodes((nodes) => {
         const centerX = window.innerWidth / 2;
         const centerY = window.innerHeight / 2;
 
@@ -73,7 +75,7 @@ export function NodeSelector({
           type: node.type,
         };
 
-        return hasInitialNode ? [newNode] : [...nodes, newNode];
+        return [...nodes, newNode];
       });
 
       onOpenChange(false);

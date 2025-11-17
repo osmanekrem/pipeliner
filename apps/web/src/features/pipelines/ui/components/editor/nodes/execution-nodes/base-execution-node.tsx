@@ -1,4 +1,4 @@
-import { type NodeProps, Position, useReactFlow } from "@xyflow/react";
+import { type NodeProps, Position } from "@xyflow/react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo } from "react";
@@ -8,6 +8,7 @@ import {
   type NodeStatus,
   NodeStatusIndicator,
 } from "@/components/react-flow/node-status-indicator";
+import { usePipelineNodeManagement } from "@/features/pipelines/hooks/use-pipeline-node-management";
 import PipelineNode from "../../pipeline-node";
 
 type BaseExecutionNodeProps = NodeProps & {
@@ -31,13 +32,8 @@ export const BaseExecutionNode = memo(
     onSettings,
     onDoubleClick,
   }: BaseExecutionNodeProps) => {
-    const { setNodes, setEdges } = useReactFlow();
-    const handleDelete = () => {
-      setNodes((nodes) => nodes.filter((node) => node.id !== id));
-      setEdges((edges) =>
-        edges.filter((edge) => edge.source !== id && edge.target !== id)
-      );
-    };
+    const { deleteNode } = usePipelineNodeManagement();
+    const handleDelete = () => deleteNode(id);
 
     return (
       <PipelineNode

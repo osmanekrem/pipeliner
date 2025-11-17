@@ -13,7 +13,7 @@ export type PlaceholderNodeProps = Partial<NodeProps> & {
 export function PlaceholderNode({ children, onClick }: PlaceholderNodeProps) {
   return (
     <BaseNode
-      className="h-auto w-auto border-gray-400 border-dashed bg-card p-2 text-center text-gray-400 shadow-none hover:bg-accent"
+      className="h-auto w-auto border-gray-400 border-dashed bg-card p-3 text-center text-gray-400 shadow-none hover:bg-accent"
       onClick={onClick}
     >
       {children}
