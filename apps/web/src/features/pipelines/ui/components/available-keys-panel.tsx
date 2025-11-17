@@ -86,10 +86,11 @@ function KeysTreeItem({
     if (name) {
       return (
         <div>
-          <div
+          <button
             className="flex cursor-pointer items-center gap-1 rounded py-1 text-xs hover:bg-muted/50"
             onClick={() => setIsExpanded(!isExpanded)}
             style={{ paddingLeft: `${indent}px` }}
+            type="button"
           >
             <ChevronRight
               className={cn(
@@ -105,7 +106,7 @@ function KeysTreeItem({
                 ({entries.length} keys)
               </span>
             )}
-          </div>
+          </button>
           {isExpanded && (
             <div>
               {entries.map(([key, val]) => (

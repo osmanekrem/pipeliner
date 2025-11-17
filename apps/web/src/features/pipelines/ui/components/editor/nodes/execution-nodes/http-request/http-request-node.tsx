@@ -5,7 +5,7 @@ import { memo, useMemo, useState } from "react";
 import { useExecutionContext } from "@/features/pipelines/hooks/use-execution-context";
 import { useNodeStatus } from "@/features/pipelines/hooks/use-node-status";
 import { generateDefaultVariableName } from "@/features/pipelines/lib/utils/node-variable-name";
-import { BaseExecutionNode } from "../../base-execution-node";
+import { BaseExecutionNode } from "../base-execution-node";
 import HttpRequestNodeDialog from "./http-request-node-dialog";
 
 type HttpRequestNodeData = {

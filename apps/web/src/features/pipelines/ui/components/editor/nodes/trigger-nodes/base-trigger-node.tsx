@@ -8,7 +8,7 @@ import {
   type NodeStatus,
   NodeStatusIndicator,
 } from "@/components/react-flow/node-status-indicator";
-import PipelineNode from "./pipeline-node";
+import PipelineNode from "../../pipeline-node";
 
 type BaseTriggerNodeProps = NodeProps & {
   icon: LucideIcon | string;

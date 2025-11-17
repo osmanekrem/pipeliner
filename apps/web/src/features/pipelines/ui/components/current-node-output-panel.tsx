@@ -3,8 +3,8 @@ import { cn } from "@/lib/utils";
 import { ContextTreeView } from "./context-tree";
 
 type CurrentNodeOutputPanelProps = {
-  variableName: string;
-  executionContext?: Record<string, unknown>;
+  readonly variableName: string;
+  readonly executionContext?: Record<string, unknown>;
 };
 
 type ViewMode = "tree" | "json";
@@ -21,8 +21,10 @@ export function CurrentNodeOutputPanel({
         <div className="mb-2 font-semibold text-muted-foreground text-xs">
           Node Output
         </div>
-        <div className="text-muted-foreground text-xs">
-          Configure a variable name to see output structure
+        <div className="rounded border border-border bg-muted/30 p-4">
+          <div className="text-muted-foreground text-xs">
+            This node does not produce output.
+          </div>
         </div>
       </div>
     );
