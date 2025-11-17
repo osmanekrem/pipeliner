@@ -3,7 +3,10 @@ import { createId } from "@paralleldrive/cuid2";
 import { useReactFlow } from "@xyflow/react";
 import { GlobeIcon, MousePointerIcon } from "lucide-react";
 import { useCallback } from "react";
-import { canAddNodeType } from "@/features/pipelines/lib/utils/node-management";
+import {
+  canAddNodeType,
+  normalizeNodes,
+} from "@/features/pipelines/lib/utils/node-management";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -60,22 +63,29 @@ export function NodeSelector({
       }
 
       setNodes((nodes) => {
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
+        // Initial node'u bul
+        const initialNode = nodes.find(
+          (n) => n.type === nodeTypeSchema.enum.INITIAL
+        );
 
-        const flowPosition = screenToFlowPosition({
-          x: centerX + 200 * (Math.random() - 0.5),
-          y: centerY + 200 * (Math.random() - 0.5),
-        });
+        // Eğer initial node varsa, onun pozisyonunu kullan
+        // Yoksa ekranın ortasına rastgele bir pozisyon ver
+        const position = initialNode
+          ? initialNode.position
+          : screenToFlowPosition({
+              x: window.innerWidth / 2 + 200 * (Math.random() - 0.5),
+              y: window.innerHeight / 2 + 200 * (Math.random() - 0.5),
+            });
 
         const newNode = {
           id: createId(),
-          position: flowPosition,
+          position,
           data: { label: node.label },
           type: node.type,
         };
 
-        return [...nodes, newNode];
+        // Yeni node'u ekle ve normalize et (initial node'u kaldır)
+        return normalizeNodes([...nodes, newNode]);
       });
 
       onOpenChange(false);
