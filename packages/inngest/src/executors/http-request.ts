@@ -28,38 +28,42 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
   );
 
   if (!data.endpoint) {
+    const errorMessage = "HTTP Request: Endpoint is required";
     await publish(
       httpRequestChannel().status({
         nodeId,
         status: "error",
         executionContext: context,
+        message: errorMessage,
       })
     );
-    throw new NonRetriableError("HTTP Request: Endpoint is required");
+    throw new NonRetriableError(errorMessage);
   }
 
   if (!data.variableName) {
+    const errorMessage = "HTTP Request: Variable name is not configured";
     await publish(
       httpRequestChannel().status({
         nodeId,
         status: "error",
         executionContext: context,
+        message: errorMessage,
       })
     );
-    throw new NonRetriableError(
-      "HTTP Request: Variable name is not configured"
-    );
+    throw new NonRetriableError(errorMessage);
   }
 
   if (!data.method) {
+    const errorMessage = "HTTP Request: Method is not configured";
     await publish(
       httpRequestChannel().status({
         nodeId,
         status: "error",
         executionContext: context,
+        message: errorMessage,
       })
     );
-    throw new NonRetriableError("HTTP Request: Method is not configured");
+    throw new NonRetriableError(errorMessage);
   }
 
   const result = await step.run("http-request", async () => {
@@ -103,14 +107,19 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
         [compiledVariableName]: repsonsePayload,
       };
     } catch (error) {
+      const errorMessage =
+        error instanceof Error
+          ? `HTTP Request: ${error.message}`
+          : "HTTP Request: Failed to execute";
       await publish(
         httpRequestChannel().status({
           nodeId,
           status: "error",
           executionContext: context,
+          message: errorMessage,
         })
       );
-      throw new NonRetriableError("HTTP Request: Failed to execute", {
+      throw new NonRetriableError(errorMessage, {
         cause: error,
       });
     }

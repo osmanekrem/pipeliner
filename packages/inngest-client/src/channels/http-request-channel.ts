@@ -5,5 +5,6 @@ export const httpRequestChannel = channel("http-request-execution").addTopic(
     nodeId: string;
     status: "loading" | "success" | "error";
     executionContext?: Record<string, unknown>;
+    message?: string;
   }>()
 );

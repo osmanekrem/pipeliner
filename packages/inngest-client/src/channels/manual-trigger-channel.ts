@@ -7,5 +7,6 @@ export const manualTriggerChannel = channel(
     nodeId: string;
     status: "loading" | "success" | "error";
     executionContext?: Record<string, unknown>;
+    message?: string;
   }>()
 );

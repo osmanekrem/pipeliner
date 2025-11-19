@@ -1,6 +1,7 @@
 import { useInngestSubscription } from "@inngest/realtime/hooks";
 import type { NodeType } from "@osman-boru/validation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { tokenFetcher } from "./token-fetcher";
 
 type UseNodeStatusProps = {
@@ -22,6 +23,7 @@ export function useNodeStatus({
     refreshToken: () => tokenFetcher(nodeType),
     enabled: true,
   });
+  const lastErrorTimestampRef = useRef<number>(0);
 
   useEffect(() => {
     if (!data?.length) {
@@ -46,7 +48,18 @@ export function useNodeStatus({
 
     if (latestMessage?.kind === "data") {
       console.log("latestMessage", latestMessage);
-      setStatus(latestMessage.data.status);
+      const newStatus = latestMessage.data.status;
+      setStatus(newStatus);
+
+      // Show toast for error messages
+      if (newStatus === "error" && latestMessage.data.message) {
+        const messageTimestamp = new Date(latestMessage.createdAt).getTime();
+        // Only show toast if this is a new error (different timestamp)
+        if (messageTimestamp > lastErrorTimestampRef.current) {
+          lastErrorTimestampRef.current = messageTimestamp;
+          toast.error(latestMessage.data.message);
+        }
+      }
     }
   }, [data, nodeId, channel, topic]);
 

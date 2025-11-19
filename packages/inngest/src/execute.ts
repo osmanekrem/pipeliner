@@ -36,24 +36,30 @@ export const executePipeline = inngestClient.createFunction(
 
     let context = event.data.initialData || {};
 
-    for (const node of sortedNodes) {
-      console.log("node", node);
-      const executor = getExecutor(node.type);
-      context = await executor({
-        data: node.data as Record<string, unknown>,
-        nodeId: node.id,
-        context,
-        step,
-        publish,
-      });
-      console.log("context", context);
+    try {
+      for (const node of sortedNodes) {
+        console.log("node", node);
+        const executor = getExecutor(node.type);
+        context = await executor({
+          data: node.data as Record<string, unknown>,
+          nodeId: node.id,
+          context,
+          step,
+          publish,
+        });
+        console.log("context", context);
+      }
+
+      console.log("finalcontext", context);
+
+      return {
+        pipeline,
+        result: context,
+      };
+    } catch (error) {
+      // Error messages are already published by individual executors
+      // Re-throw to let Inngest handle the error
+      throw error;
     }
-
-    console.log("finalcontext", context);
-
-    return {
-      pipeline,
-      result: context,
-    };
   }
 );
