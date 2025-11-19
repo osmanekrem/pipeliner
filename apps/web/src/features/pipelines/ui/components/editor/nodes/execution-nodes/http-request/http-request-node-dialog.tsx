@@ -173,8 +173,7 @@ export default function HttpRequestNodeDialog({
                     value={field.state.value}
                   />
                   <FieldDescription>
-                    Static URL or use {"{{variables}}"} for simple values or{" "}
-                    {"{{json variables}}"} to stringify objects.
+                    The endpoint to send the request to.
                   </FieldDescription>
                   <FieldError errors={field.state.meta.errors} />
                 </Field>
@@ -194,9 +193,7 @@ export default function HttpRequestNodeDialog({
                       value={field.state.value}
                     />
                     <FieldDescription>
-                      JSON with template variables. Use {"{{variables}}"} for
-                      simple values or {"{{json variables}}"} to stringify
-                      objects.
+                      The request body to send with the request.
                     </FieldDescription>
                     <FieldError errors={field.state.meta.errors} />
                   </Field>

@@ -22,7 +22,7 @@ export const shadcnTheme = EditorView.theme(
       height: "auto",
       minHeight: "2.25rem",
       width: "100%",
-      maxHeight: "10rem",
+      maxHeight: "6.75rem",
       backgroundColor: "transparent",
       borderRadius: "calc(var(--radius) - 2px)",
       border: "1px solid var(--input)",

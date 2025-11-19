@@ -15,6 +15,7 @@ type CreateExtensionsOptions = {
   context: EvaluationContext;
   onChange: (value: string) => void;
   onViewUpdate: (view: import("@codemirror/view").EditorView) => void;
+  onFocusChange?: (isFocused: boolean) => void;
 };
 
 /**
@@ -25,6 +26,7 @@ export function createExtensions({
   context,
   onChange,
   onViewUpdate,
+  onFocusChange,
 }: CreateExtensionsOptions): Extension[] {
   return [
     // Allow multiple selections
@@ -49,7 +51,7 @@ export function createExtensions({
     shadcnTheme,
 
     // EditorView listener
-    createEditorViewListenerExtension({ onViewUpdate }),
+    ...createEditorViewListenerExtension({ onViewUpdate, onFocusChange }),
 
     // Drop handler
     createDropHandlerExtension({ onChange }),
