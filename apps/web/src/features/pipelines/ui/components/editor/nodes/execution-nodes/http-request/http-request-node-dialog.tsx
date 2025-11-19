@@ -105,7 +105,7 @@ export default function HttpRequestNodeDialog({
         }}
       >
         <div className="flex h-full flex-col">
-          <FieldSet className="overflow-x-visible! flex min-h-0 flex-1 flex-col overflow-y-auto px-6">
+          <FieldSet className="overflow-x-visible! flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-6">
             <form.Field name="variableName">
               {(field) => (
                 <Field>

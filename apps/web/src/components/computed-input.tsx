@@ -1,10 +1,11 @@
 import type { Edge, Node } from "@xyflow/react";
 import type { ComponentProps } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AdvancedCodeMirror, type AdvancedCodeMirrorRef } from "@/components/codemirror/components/codemirror";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
+import { useCodeMirrorContext } from "@/features/pipelines/ui/components/editor/codemirror-context";
 
 export interface ComputedInputProps
   extends Omit<ComponentProps<"input">, "onChange" | "value"> {
@@ -32,6 +33,8 @@ export default function ComputedInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const shouldFocusRef = useRef(false);
   const cursorPositionRef = useRef<number | null>(null);
+  const inputId = useId();
+  const { registerCodeMirror, unregisterCodeMirror, setActiveCodeMirror } = useCodeMirrorContext();
 
   // Determine if value contains expressions to auto-switch to computed tab
   useEffect(() => {
@@ -40,6 +43,35 @@ export default function ComputedInput({
       setActiveTab("computed");
     }
   }, [value]);
+
+  // Register/unregister CodeMirror in context
+  // Register when computed tab is active and ref is available
+  useEffect(() => {
+    if (activeTab === "computed") {
+      // Use a small delay to ensure the ref is set after the component mounts
+      const timeoutId = setTimeout(() => {
+        if (codeMirrorRef.current) {
+          registerCodeMirror(inputId, codeMirrorRef.current);
+        }
+      }, 0);
+      return () => {
+        clearTimeout(timeoutId);
+        unregisterCodeMirror(inputId);
+      };
+    }
+    return () => {
+      unregisterCodeMirror(inputId);
+    };
+  }, [activeTab, inputId, registerCodeMirror, unregisterCodeMirror]);
+
+  // Set as active when computed tab is active or when focused
+  useEffect(() => {
+    if (activeTab === "computed" && codeMirrorRef.current) {
+      setActiveCodeMirror(inputId);
+    } else if (activeTab === "fixed") {
+      setActiveCodeMirror(null);
+    }
+  }, [activeTab, inputId, setActiveCodeMirror]);
 
   // Tab değiştiğinde ve computed tab aktif olduğunda focus ver
   useEffect(() => {
@@ -131,12 +163,17 @@ export default function ComputedInput({
         />
       </TabsContent>
       <TabsContent value="computed">
-        <AdvancedCodeMirror
-          ref={codeMirrorRef}
-          context={previousNodeContext ?? {}}
-          onChange={handleComputedChange}
-          value={value}
-        />
+        <div
+          onFocus={() => setActiveCodeMirror(inputId)}
+          onMouseDown={() => setActiveCodeMirror(inputId)}
+        >
+          <AdvancedCodeMirror
+            ref={codeMirrorRef}
+            context={previousNodeContext ?? {}}
+            onChange={handleComputedChange}
+            value={value}
+          />
+        </div>
       </TabsContent>
     </Tabs>
   );
