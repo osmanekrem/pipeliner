@@ -1,8 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { PasswordInput } from "@/components/form-elements/password-input";
 import Loader from "@/components/loader";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -10,6 +12,8 @@ import { signInMutationOptions } from "../../lib/mutations";
 import { signInSchema } from "../../schemas";
 
 export default function SignInForm() {
+  const navigate = useNavigate();
+  const [error, setError] = useState<string | null>(null);
   const { mutateAsync: signInAsync, isPending } = useMutation(
     signInMutationOptions
   );
@@ -19,7 +23,15 @@ export default function SignInForm() {
       password: "",
     },
     onSubmit: async ({ value }) => {
-      await signInAsync(value);
+      setError(null);
+      await signInAsync(value, {
+        onSuccess: () => {
+          navigate({ to: "/" });
+        },
+        onError: (error) => {
+          setError(error.message);
+        },
+      });
     },
     validators: {
       onSubmit: signInSchema,
@@ -74,6 +86,12 @@ export default function SignInForm() {
               </Field>
             )}
           </form.Field>
+
+          {error && (
+            <Alert variant="destructive">
+              <AlertTitle>{error}</AlertTitle>
+            </Alert>
+          )}
 
           <form.Subscribe>
             {(state) => (
