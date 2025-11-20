@@ -32,7 +32,7 @@ export const shadcnTheme = EditorView.theme(
     "&.cm-focused": {
       outline: "none",
       borderColor: "var(--ring)",
-      boxShadow: "0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent)",
+      borderRadius: "calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0",
     },
     ".cm-scroller": {
       overflowX: "hidden",
