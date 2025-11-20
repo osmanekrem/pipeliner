@@ -102,6 +102,18 @@ export default function WebhookTriggerNodeDialog({
       >
         <div className="flex h-full flex-col">
           <FieldSet className="overflow-x-visible! flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-6">
+            <Field>
+              <FieldLabel htmlFor="webhook-url">Webhook URL</FieldLabel>
+              <div className="flex gap-2">
+                <Input
+                  className="font-mono text-sm"
+                  id="webhook-url"
+                  readOnly
+                  value={webhookUrl}
+                />
+                <CopyButton text={webhookUrl} />
+              </div>
+            </Field>
             <form.Field name="path">
               {(field) => (
                 <TextField field={field} label="Path" placeholder={nodeId} />
@@ -133,38 +145,6 @@ export default function WebhookTriggerNodeDialog({
                 />
               )}
             </form.Field>
-
-            <Field>
-              <FieldLabel htmlFor="webhook-url">Webhook URL</FieldLabel>
-              <div className="flex gap-2">
-                <Input
-                  className="font-mono text-sm"
-                  id="webhook-url"
-                  readOnly
-                  value={webhookUrl}
-                />
-                <CopyButton text={webhookUrl} />
-              </div>
-            </Field>
-
-            <div className="mt-4 rounded-lg border border-border bg-muted/50 p-4">
-              <h4 className="mb-2 font-medium text-foreground text-sm">
-                Request Format
-              </h4>
-              <p className="mb-2 text-muted-foreground text-xs">
-                Send a {watchHttpMethod} request to this URL with your payload.
-                The payload will be available in the execution context.
-              </p>
-              <pre className="rounded border border-border bg-background p-2 text-xs">
-                <code>{`${watchHttpMethod} ${webhookUrl}
-Content-Type: application/json
-
-{
-  "key": "value",
-  "data": "any JSON data"
-}`}</code>
-              </pre>
-            </div>
           </FieldSet>
           <DialogFooter className="mt-4 px-6 pb-6">
             <FormSubmitButton className="w-full" form={form} label="Save" />
