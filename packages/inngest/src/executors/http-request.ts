@@ -100,11 +100,9 @@ export const httpRequestExecutor: NodeExecutor<HttpRequestData> = async ({
         },
       };
 
-      const compiledVariableName = compileTemplate(data.variableName, context);
-
       return {
         ...context,
-        [compiledVariableName]: repsonsePayload,
+        [data.variableName]: repsonsePayload,
       };
     } catch (error) {
       const errorMessage =
