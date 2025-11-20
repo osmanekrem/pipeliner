@@ -10,6 +10,7 @@ import {
 import { AvailableKeysPanel } from "@/features/pipelines/ui/components/available-keys-panel";
 import { CurrentNodeOutputPanel } from "@/features/pipelines/ui/components/current-node-output-panel";
 import { CodeMirrorContextProvider } from "./codemirror-context";
+import { EditableVariableName } from "./editable-variable-name";
 
 type BaseNodeDialogLayoutProps = {
   readonly open: boolean;
@@ -21,6 +22,7 @@ type BaseNodeDialogLayoutProps = {
   readonly getEdges: () => Edge[];
   readonly executionContext?: Record<string, unknown>;
   readonly variableName?: string;
+  readonly onVariableNameChange?: (value: string) => void;
   readonly children: ReactNode;
 };
 
@@ -34,6 +36,7 @@ export function BaseNodeDialogLayout({
   getEdges,
   executionContext,
   variableName,
+  onVariableNameChange,
   children,
 }: BaseNodeDialogLayoutProps) {
   const nodes = open ? getNodes() : [];
@@ -57,7 +60,13 @@ export function BaseNodeDialogLayout({
             {/* Center Panel - Content (fixed width) */}
             <div className="flex h-full w-full flex-col">
               <DialogHeader className="px-6 pt-6">
-                <DialogTitle>{title}</DialogTitle>
+                <DialogTitle className="flex items-center gap-1">
+                  {title}
+                  <EditableVariableName
+                    onVariableNameChange={onVariableNameChange}
+                    variableName={variableName}
+                  />
+                </DialogTitle>
                 <DialogDescription>{description}</DialogDescription>
               </DialogHeader>
               {children}

@@ -8,14 +8,7 @@ import { useEffect } from "react";
 import ComputedInput from "@/components/computed-input";
 import { Button } from "@/components/ui/button";
 import { DialogFooter } from "@/components/ui/dialog";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -92,12 +85,15 @@ export default function HttpRequestNodeDialog({
       getNodes={getNodes}
       nodeId={nodeId}
       onOpenChange={onOpenChange}
+      onVariableNameChange={(value) => {
+        form.setFieldValue("variableName", value);
+      }}
       open={open}
       title="HTTP Request"
       variableName={watchVariableName}
     >
       <form
-        className="min-h-0 flex-1"
+        className="min-h-0 flex-1 py-2.5"
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -106,25 +102,6 @@ export default function HttpRequestNodeDialog({
       >
         <div className="flex h-full flex-col">
           <FieldSet className="overflow-x-visible! flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-6">
-            <form.Field name="variableName">
-              {(field) => (
-                <Field>
-                  <FieldLabel htmlFor={field.name}>Variable Name</FieldLabel>
-                  <Input
-                    id={field.name}
-                    name={field.name}
-                    onBlur={field.handleBlur}
-                    onChange={(e) => field.handleChange(e.target.value)}
-                    value={field.state.value}
-                  />
-                  <FieldDescription>
-                    use this name to reference the response in the next nodes.
-                    {`{{${field.state.value}}}.httpResponse.data`}
-                  </FieldDescription>
-                  <FieldError errors={field.state.meta.errors} />
-                </Field>
-              )}
-            </form.Field>
             <form.Field name="method">
               {(field) => (
                 <Field>
@@ -149,9 +126,6 @@ export default function HttpRequestNodeDialog({
                       <SelectItem value="PATCH">PATCH</SelectItem>
                     </SelectContent>
                   </Select>
-                  <FieldDescription>
-                    The HTTP method to use for the request.
-                  </FieldDescription>
                   <FieldError errors={field.state.meta.errors} />
                 </Field>
               )}
@@ -169,12 +143,9 @@ export default function HttpRequestNodeDialog({
                     nodes={nodes}
                     onBlur={field.handleBlur}
                     onChange={(value) => field.handleChange(value)}
-                    placeholder="https://api.example.com/users/{{httpResponse.data.id}}"
+                    placeholder="https://api.example.com/users/{{$json.httpResponse.data.id}}"
                     value={field.state.value}
                   />
-                  <FieldDescription>
-                    The endpoint to send the request to.
-                  </FieldDescription>
                   <FieldError errors={field.state.meta.errors} />
                 </Field>
               )}
@@ -192,9 +163,6 @@ export default function HttpRequestNodeDialog({
                       placeholder='{"name": "John Doe"}'
                       value={field.state.value}
                     />
-                    <FieldDescription>
-                      The request body to send with the request.
-                    </FieldDescription>
                     <FieldError errors={field.state.meta.errors} />
                   </Field>
                 )}
