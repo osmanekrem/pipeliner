@@ -4,20 +4,15 @@ import {
 } from "@osman-boru/validation";
 import { useForm, useStore } from "@tanstack/react-form";
 import { useReactFlow } from "@xyflow/react";
-import { useEffect } from "react";
+import { useMemo } from "react";
 import ComputedInput from "@/components/computed-input";
-import { Button } from "@/components/ui/button";
+import { FormSubmitButton } from "@/components/form-elements/form-submit-button";
+import { HttpMethodSelect } from "@/components/form-elements/http-method-select";
+import { TextareaField } from "@/components/form-elements/textarea-field";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { BaseNodeDialogLayout } from "@/features/pipelines/ui/components/editor/base-node-dialog-layout";
+import { useFormReset } from "@/hooks/use-form-reset";
 
 type HttpRequestNodeDialogProps = {
   readonly open: boolean;
@@ -44,14 +39,7 @@ export default function HttpRequestNodeDialog({
       body: defaultOptions.body ?? "",
     },
     onSubmit: ({ value }) => {
-      const nodes = getNodes();
-      const currentNode = nodes.find((node) => node.id === nodeId);
-      const variableName =
-        (currentNode?.data as { variableName?: string })?.variableName ?? "";
-      onSubmit({
-        ...value,
-        variableName,
-      });
+      onSubmit(value);
       onOpenChange(false);
     },
     validators: {
@@ -59,21 +47,22 @@ export default function HttpRequestNodeDialog({
     },
   });
 
-  useEffect(() => {
-    if (open) {
-      form.reset({
-        endpoint: defaultOptions.endpoint ?? "",
-        method: defaultOptions.method ?? "GET",
-        body: defaultOptions.body ?? "",
-      });
-    }
-  }, [defaultOptions, open, form]);
+  const defaultFormValues = useMemo(
+    () => ({
+      endpoint: defaultOptions.endpoint ?? "",
+      method: defaultOptions.method ?? "GET",
+      body: defaultOptions.body ?? "",
+    }),
+    [defaultOptions.endpoint, defaultOptions.method, defaultOptions.body]
+  );
+
+  useFormReset(form, defaultFormValues, open);
 
   const watchMethod = useStore(form.baseStore, (state) => state.values.method);
   const shouldShowBody = ["POST", "PUT", "PATCH"].includes(watchMethod);
 
-  const nodes = open ? getNodes() : [];
-  const edges = open ? getEdges() : [];
+  const nodes = useMemo(() => (open ? getNodes() : []), [open, getNodes]);
+  const edges = useMemo(() => (open ? getEdges() : []), [open, getEdges]);
 
   return (
     <BaseNodeDialogLayout
@@ -95,32 +84,7 @@ export default function HttpRequestNodeDialog({
         <div className="flex h-full flex-col">
           <FieldSet className="overflow-x-visible! flex min-h-0 w-full flex-1 flex-col overflow-y-auto px-6">
             <form.Field name="method">
-              {(field) => (
-                <Field>
-                  <FieldLabel htmlFor={field.name}>Method</FieldLabel>
-                  <Select
-                    name={field.name}
-                    onValueChange={(value) =>
-                      field.handleChange(
-                        value as "GET" | "POST" | "PUT" | "DELETE" | "PATCH"
-                      )
-                    }
-                    value={field.state.value}
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a method" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="GET">GET</SelectItem>
-                      <SelectItem value="POST">POST</SelectItem>
-                      <SelectItem value="PUT">PUT</SelectItem>
-                      <SelectItem value="DELETE">DELETE</SelectItem>
-                      <SelectItem value="PATCH">PATCH</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FieldError errors={field.state.meta.errors} />
-                </Field>
-              )}
+              {(field) => <HttpMethodSelect field={field} label="Method" />}
             </form.Field>
             <form.Field name="endpoint">
               {(field) => (
@@ -145,34 +109,17 @@ export default function HttpRequestNodeDialog({
             {shouldShowBody && (
               <form.Field name="body">
                 {(field) => (
-                  <Field>
-                    <FieldLabel htmlFor={field.name}>Request Body</FieldLabel>
-                    <Textarea
-                      id={field.name}
-                      name={field.name}
-                      onBlur={field.handleBlur}
-                      onChange={(e) => field.handleChange(e.target.value)}
-                      placeholder='{"name": "John Doe"}'
-                      value={field.state.value}
-                    />
-                    <FieldError errors={field.state.meta.errors} />
-                  </Field>
+                  <TextareaField
+                    field={field}
+                    label="Request Body"
+                    placeholder='{"name": "John Doe"}'
+                  />
                 )}
               </form.Field>
             )}
           </FieldSet>
           <DialogFooter className="mt-4 px-6 pb-6">
-            <form.Subscribe>
-              {(state) => (
-                <Button
-                  className="w-full"
-                  disabled={!state.canSubmit || state.isSubmitting}
-                  type="submit"
-                >
-                  {state.isSubmitting ? "Submitting..." : "Save"}
-                </Button>
-              )}
-            </form.Subscribe>
+            <FormSubmitButton className="w-full" form={form} label="Save" />
           </DialogFooter>
         </div>
       </form>

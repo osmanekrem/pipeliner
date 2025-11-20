@@ -151,20 +151,16 @@ export function AdvancedCodeMirror({
       cmEditor.style.borderRadius =
         "calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0";
       cmEditor.style.outline = "none";
-    } else {
-      // Remove focus styles when panel is closed (unless actually focused)
-      if (!isFocused) {
-        cmEditor.style.borderColor = "";
-        cmEditor.style.borderRadius = "";
-        cmEditor.style.outline = "";
-      }
+    } else if (!isFocused) {
+      cmEditor.style.borderColor = "";
+      cmEditor.style.borderRadius = "";
+      cmEditor.style.outline = "";
     }
   }, [isPanelOpen, isFocused]);
 
   // Calculate panel position when focused or panel is open
   useEffect(() => {
-    const shouldShowPanel =
-      (isFocused || isPanelOpen) && (globalError || previewValue);
+    const shouldShowPanel = isFocused || isPanelOpen;
     if (!shouldShowPanel) {
       setPanelPosition(null);
       setIsPanelOpen(false);
@@ -172,7 +168,7 @@ export function AdvancedCodeMirror({
     }
 
     // Update panel open state
-    if (shouldShowPanel && !isPanelOpen) {
+    if (!isPanelOpen) {
       setIsPanelOpen(true);
     }
 
@@ -347,7 +343,7 @@ export function AdvancedCodeMirror({
           {globalError}
         </div>
       )}
-      {!globalError && previewValue && (
+      {globalError === null && (
         <div className="mt-1.5 line-clamp-1 w-full font-mono text-muted-foreground text-xs">
           {previewValue}
         </div>
@@ -355,7 +351,6 @@ export function AdvancedCodeMirror({
 
       {/* Expanded panel when focused - rendered as portal to body */}
       {isPanelOpen &&
-        (globalError || previewValue) &&
         panelPosition &&
         createPortal(
           <div
@@ -399,7 +394,7 @@ export function AdvancedCodeMirror({
               )}
 
               {/* Preview Display */}
-              {!globalError && previewValue && (
+              {globalError === null && (
                 <div className="flex min-h-0 flex-1 flex-col space-y-1">
                   <div className="font-semibold text-muted-foreground text-xs">
                     Preview:

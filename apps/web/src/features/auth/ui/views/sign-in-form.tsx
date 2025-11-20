@@ -2,12 +2,12 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { PasswordInput } from "@/components/form-elements/password-input";
+import { EmailField } from "@/components/form-elements/email-field";
+import { FormSubmitButton } from "@/components/form-elements/form-submit-button";
+import { PasswordField } from "@/components/form-elements/password-field";
 import Loader from "@/components/loader";
 import { Alert, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldSet } from "@/components/ui/field";
 import { signInMutationOptions } from "../../lib/mutations";
 import { signInSchema } from "../../schemas";
 
@@ -28,8 +28,8 @@ export default function SignInForm() {
         onSuccess: () => {
           navigate({ to: "/" });
         },
-        onError: (error) => {
-          setError(error.message);
+        onError: (err) => {
+          setError(err.message);
         },
       });
     },
@@ -55,36 +55,10 @@ export default function SignInForm() {
       >
         <FieldSet>
           <form.Field name="email">
-            {(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
-                <Input
-                  id={field.name}
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  type="email"
-                  value={field.state.value}
-                />
-                <FieldError errors={field.state.meta.errors} />
-              </Field>
-            )}
+            {(field) => <EmailField field={field} />}
           </form.Field>
           <form.Field name="password">
-            {(field) => (
-              <Field>
-                <FieldLabel htmlFor={field.name}>Password</FieldLabel>
-                <PasswordInput
-                  id={field.name}
-                  name={field.name}
-                  onBlur={field.handleBlur}
-                  onChange={(e) => field.handleChange(e.target.value)}
-                  type="password"
-                  value={field.state.value}
-                />
-                <FieldError errors={field.state.meta.errors} />
-              </Field>
-            )}
+            {(field) => <PasswordField field={field} />}
           </form.Field>
 
           {error && (
@@ -93,17 +67,7 @@ export default function SignInForm() {
             </Alert>
           )}
 
-          <form.Subscribe>
-            {(state) => (
-              <Button
-                className="w-full"
-                disabled={!state.canSubmit || state.isSubmitting}
-                type="submit"
-              >
-                {state.isSubmitting ? "Submitting..." : "Sign In"}
-              </Button>
-            )}
-          </form.Subscribe>
+          <FormSubmitButton className="w-full" form={form} label="Sign In" />
         </FieldSet>
       </form>
 
