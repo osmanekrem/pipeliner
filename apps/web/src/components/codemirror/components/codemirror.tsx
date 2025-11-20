@@ -25,6 +25,7 @@ export function AdvancedCodeMirror({
   const [expressionStatusMap, setExpressionStatusMap] =
     useState<ExpressionStatusMap>(new Map());
   const [isFocused, setIsFocused] = useState(false);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [panelPosition, setPanelPosition] = useState<{
     top: number;
     left: number;
@@ -38,6 +39,7 @@ export function AdvancedCodeMirror({
   const focusTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
+  const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     onChangeRef.current = onChange;
@@ -131,12 +133,19 @@ export function AdvancedCodeMirror({
     handleEvaluate(value);
   }, [value, handleEvaluate]);
 
-  // Calculate panel position when focused
+  // Calculate panel position when focused or panel is open
   useEffect(() => {
-    const shouldShowPanel = isFocused && (globalError || previewValue);
+    const shouldShowPanel =
+      (isFocused || isPanelOpen) && (globalError || previewValue);
     if (!shouldShowPanel) {
       setPanelPosition(null);
+      setIsPanelOpen(false);
       return;
+    }
+
+    // Update panel open state
+    if (shouldShowPanel && !isPanelOpen) {
+      setIsPanelOpen(true);
     }
 
     const updatePosition = () => {
@@ -200,7 +209,41 @@ export function AdvancedCodeMirror({
       window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", handleResize);
     };
-  }, [isFocused, globalError, previewValue]);
+  }, [isFocused, isPanelOpen, globalError, previewValue]);
+
+  // Handle clicks outside panel to close it
+  useEffect(() => {
+    if (!isPanelOpen) {
+      return;
+    }
+
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      const editorElement = codeMirrorRef.current.editor;
+      const panelElement = panelRef.current;
+
+      // Check if click is outside both panel and editor
+      if (
+        panelElement &&
+        !panelElement.contains(target) &&
+        editorElement &&
+        !editorElement.contains(target)
+      ) {
+        setIsPanelOpen(false);
+        setIsFocused(false);
+      } else if (panelElement?.contains(target)) {
+        // Click inside panel - keep it open and restore focus to editor
+        editorViewRef.current?.focus();
+      }
+    };
+
+    // Use capture phase to catch clicks before they bubble
+    document.addEventListener("mousedown", handleClickOutside, true);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside, true);
+    };
+  }, [isPanelOpen]);
 
   const refObject = useMemo<AdvancedCodeMirrorRef>(
     () =>
@@ -242,6 +285,10 @@ export function AdvancedCodeMirror({
           }
           focusTimeoutRef.current = globalThis.setTimeout(() => {
             setIsFocused(focused);
+            // Keep panel open when focused
+            if (focused) {
+              setIsPanelOpen(true);
+            }
           }, 50);
         },
       }),
@@ -277,7 +324,7 @@ export function AdvancedCodeMirror({
       )}
 
       {/* Expanded panel when focused - rendered as portal to body */}
-      {isFocused &&
+      {isPanelOpen &&
         (globalError || previewValue) &&
         panelPosition &&
         createPortal(
@@ -290,7 +337,8 @@ export function AdvancedCodeMirror({
             />
             <div
               aria-label="Code preview and error panel"
-              className="fixed z-50 flex flex-col space-y-3 overflow-y-auto rounded-md border border-border bg-muted p-3 shadow-lg"
+              className="fixed z-50 flex flex-col rounded-md border border-border bg-muted shadow-lg"
+              ref={panelRef}
               role="dialog"
               style={{
                 top: `${panelPosition.top}px`,
@@ -300,43 +348,59 @@ export function AdvancedCodeMirror({
                 pointerEvents: "auto",
               }}
             >
-              {/* Error Display */}
-              {globalError && (
-                <div className="flex min-h-0 flex-1 flex-col space-y-1">
-                  <div className="font-semibold text-destructive text-xs">
-                    Error:
+              <div
+                className="flex flex-col space-y-3 overflow-y-scroll p-3"
+                onWheel={(e) => {
+                  // Allow wheel scrolling
+                  e.stopPropagation();
+                }}
+                style={{
+                  maxHeight: `calc(100vh - ${panelPosition.top}px - 16px)`,
+                  minHeight: 0,
+                  userSelect: "text",
+                  WebkitUserSelect: "text",
+                  overscrollBehavior: "contain",
+                  scrollbarWidth: "thin",
+                }}
+              >
+                {/* Error Display */}
+                {globalError && (
+                  <div className="flex min-h-0 flex-1 flex-col space-y-1">
+                    <div className="font-semibold text-destructive text-xs">
+                      Error:
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto font-mono text-destructive text-xs">
+                      {globalError}
+                    </div>
                   </div>
-                  <div className="min-h-0 flex-1 overflow-y-auto font-mono text-destructive text-xs">
-                    {globalError}
-                  </div>
-                </div>
-              )}
+                )}
 
-              {/* Preview Display */}
-              {!globalError && previewValue && (
-                <div className="flex min-h-0 flex-1 flex-col space-y-1">
-                  <div className="font-semibold text-muted-foreground text-xs">
-                    Preview:
+                {/* Preview Display */}
+                {!globalError && previewValue && (
+                  <div className="flex min-h-0 flex-1 flex-col space-y-1">
+                    <div className="font-semibold text-muted-foreground text-xs">
+                      Preview:
+                    </div>
+                    <div className="min-h-0 flex-1 overflow-y-auto font-mono text-muted-foreground text-xs">
+                      {previewValue}
+                    </div>
                   </div>
-                  <div className="min-h-0 flex-1 overflow-y-auto font-mono text-muted-foreground text-xs">
-                    {previewValue}
-                  </div>
-                </div>
-              )}
+                )}
 
-              {/* Info Text */}
-              <div className="border-border border-t pt-2">
-                <p className="text-muted-foreground text-xs">
-                  You can run JavaScript code inside{" "}
-                  <code className="rounded bg-muted px-1 font-mono text-xs">
-                    {"{{}}"}
-                  </code>{" "}
-                  expressions. Use variables from previous nodes with{" "}
-                  <code className="rounded bg-muted px-1 font-mono text-xs">
-                    $('variableName')
-                  </code>
-                  {"."}
-                </p>
+                {/* Info Text */}
+                <div className="border-border border-t pt-2">
+                  <p className="text-muted-foreground text-xs">
+                    You can run JavaScript code inside{" "}
+                    <code className="rounded bg-muted px-1 font-mono text-xs">
+                      {"{{}}"}
+                    </code>{" "}
+                    expressions. Use variables from previous nodes with{" "}
+                    <code className="rounded bg-muted px-1 font-mono text-xs">
+                      $('variableName')
+                    </code>
+                    {"."}
+                  </p>
+                </div>
               </div>
             </div>
           </>,
