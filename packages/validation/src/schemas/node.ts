@@ -8,6 +8,7 @@ export const nodeTypeSchema = z.enum([
   "INITIAL",
   "MANUAL_TRIGGER",
   "HTTP_REQUEST",
+  "WEBHOOK_TRIGGER",
 ]);
 
 export type NodeType = z.infer<typeof nodeTypeSchema>;

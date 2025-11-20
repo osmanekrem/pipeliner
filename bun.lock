@@ -23,6 +23,7 @@
         "@osman-boru/auth": "workspace:*",
         "@osman-boru/db": "workspace:*",
         "@osman-boru/inngest": "workspace:*",
+        "@osman-boru/inngest-client": "workspace:*",
         "@osman-boru/validation": "workspace:*",
         "@trpc/server": "catalog:",
         "better-auth": "catalog:",

@@ -2,6 +2,7 @@ import type { Realtime } from "@inngest/realtime";
 import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
 import { fetchHttpRequestToken } from "./fetch-http-request-token";
 import { fetchManualTriggerToken } from "./fetch-manual-trigger-token";
+import { fetchWebhookTriggerToken } from "./fetch-webhook-trigger-token";
 
 export const tokenRegistry: Record<
   NodeType,
@@ -9,4 +10,5 @@ export const tokenRegistry: Record<
 > = {
   [nodeTypeSchema.enum.MANUAL_TRIGGER]: fetchManualTriggerToken,
   [nodeTypeSchema.enum.HTTP_REQUEST]: fetchHttpRequestToken,
+  [nodeTypeSchema.enum.WEBHOOK_TRIGGER]: fetchWebhookTriggerToken,
 } as const;

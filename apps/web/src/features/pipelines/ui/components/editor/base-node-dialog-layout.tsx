@@ -1,4 +1,4 @@
-import type { Edge, Node } from "@xyflow/react";
+import { useReactFlow } from "@xyflow/react";
 import type { ReactNode } from "react";
 import {
   Dialog,
@@ -18,11 +18,7 @@ type BaseNodeDialogLayoutProps = {
   readonly title: string;
   readonly description: string;
   readonly nodeId: string;
-  readonly getNodes: () => Node[];
-  readonly getEdges: () => Edge[];
   readonly executionContext?: Record<string, unknown>;
-  readonly variableName?: string;
-  readonly onVariableNameChange?: (value: string) => void;
   readonly children: ReactNode;
 };
 
@@ -32,15 +28,15 @@ export function BaseNodeDialogLayout({
   title,
   description,
   nodeId,
-  getNodes,
-  getEdges,
   executionContext,
-  variableName,
-  onVariableNameChange,
   children,
 }: BaseNodeDialogLayoutProps) {
+  const { getNodes, getEdges } = useReactFlow();
   const nodes = open ? getNodes() : [];
   const edges = open ? getEdges() : [];
+  const currentNode = nodes.find((node) => node.id === nodeId);
+  const variableName =
+    (currentNode?.data as { variableName?: string })?.variableName ?? "";
 
   return (
     <CodeMirrorContextProvider>
@@ -62,10 +58,7 @@ export function BaseNodeDialogLayout({
               <DialogHeader className="px-6 pt-6">
                 <DialogTitle className="flex items-center gap-1">
                   {title}
-                  <EditableVariableName
-                    onVariableNameChange={onVariableNameChange}
-                    variableName={variableName}
-                  />
+                  <EditableVariableName nodeId={nodeId} />
                 </DialogTitle>
                 <DialogDescription>{description}</DialogDescription>
               </DialogHeader>
@@ -76,7 +69,7 @@ export function BaseNodeDialogLayout({
             <div className="absolute left-full ml-4 flex h-full max-h-[600px] min-w-[300px] max-w-[300px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
               <CurrentNodeOutputPanel
                 executionContext={executionContext}
-                variableName={variableName ?? ""}
+                variableName={variableName}
               />
             </div>
           </div>

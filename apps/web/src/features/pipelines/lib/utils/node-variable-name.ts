@@ -4,6 +4,7 @@ const WORD_SPLIT_REGEX = /\s+/;
 const VALID_START_REGEX = /^[a-zA-Z_$]/;
 const INVALID_CHARS_REGEX = /[^a-zA-Z0-9_$]/g;
 const INDEX_SUFFIX_REGEX = /^(\d+)$/;
+const BASE_NAME_WITH_INDEX_REGEX = /^(.+?)(\d+)$/;
 
 /**
  * Converts a node label to a valid variable name (camelCase)
@@ -39,67 +40,113 @@ function labelToVariableName(label: string): string {
 
 /**
  * Generates a default variable name for a node based on its label.
- * If multiple nodes of the same type exist, appends an index.
+ * If a node with the same variable name exists, appends an index.
  *
  * @param nodeLabel - The label of the node (e.g., "HTTP Request")
- * @param nodeType - The type of the node
+ * @param nodeType - The type of the node (unused, kept for backward compatibility)
  * @param allNodes - All nodes in the pipeline
  * @param currentNodeId - Optional current node ID to exclude from count
  * @returns The generated variable name (e.g., "httpRequest" or "httpRequest1")
  */
 export function generateDefaultVariableName(
   nodeLabel: string,
-  nodeType: string,
+  _nodeType: string,
   allNodes: Node[],
   currentNodeId?: string
 ): string {
   const baseName = labelToVariableName(nodeLabel);
 
-  // Filter nodes of the same type, excluding the current node
-  const sameTypeNodes = allNodes.filter(
-    (node) => node.type === nodeType && node.id !== currentNodeId
-  );
+  // If no currentNodeId provided, use a temporary ID that won't match any node
+  const tempNodeId = currentNodeId ?? "__temp__";
 
-  // If no other nodes of the same type, return base name
-  if (sameTypeNodes.length === 0) {
-    return baseName;
+  // Use ensureUniqueVariableName to ensure uniqueness
+  return ensureUniqueVariableName(baseName, allNodes, tempNodeId);
+}
+
+/**
+ * Extracts the base name from a variable name, removing any trailing numeric suffix.
+ * Example: "httpRequest1" -> "httpRequest"
+ */
+function extractBaseName(variableName: string): string {
+  const match = BASE_NAME_WITH_INDEX_REGEX.exec(variableName);
+  return match ? (match[1] ?? variableName) : variableName;
+}
+
+/**
+ * Extracts all indices from existing names that match the base name pattern.
+ */
+function extractIndicesFromNames(
+  existingNames: string[],
+  baseName: string
+): number[] {
+  const indices: number[] = [];
+
+  for (const name of existingNames) {
+    if (name === baseName) {
+      indices.push(0); // Base name counts as index 0
+      continue;
+    }
+
+    if (!name.startsWith(baseName)) {
+      continue;
+    }
+
+    const suffix = name.slice(baseName.length);
+    const match = INDEX_SUFFIX_REGEX.exec(suffix);
+    if (match?.[1]) {
+      indices.push(Number.parseInt(match[1], 10));
+    }
   }
 
-  // Find the highest index used
-  const existingNames = sameTypeNodes
+  return indices;
+}
+
+/**
+ * Finds the next available index that is not in the provided indices array.
+ */
+function findNextAvailableIndex(indices: number[]): number {
+  let index = 1;
+  while (indices.includes(index)) {
+    index += 1;
+  }
+  return index;
+}
+
+/**
+ * Ensures a variable name is unique among all nodes.
+ * If the name already exists, appends an index to make it unique.
+ *
+ * @param variableName - The desired variable name
+ * @param allNodes - All nodes in the pipeline
+ * @param currentNodeId - The ID of the current node to exclude from check
+ * @returns A unique variable name (e.g., "httpRequest" or "httpRequest1")
+ */
+export function ensureUniqueVariableName(
+  variableName: string,
+  allNodes: Node[],
+  currentNodeId: string
+): string {
+  const trimmedName = variableName.trim();
+
+  if (!trimmedName) {
+    return trimmedName;
+  }
+
+  const otherNodes = allNodes.filter((node) => node.id !== currentNodeId);
+  const existingNames = otherNodes
     .map((node) => {
       const data = node.data as { variableName?: string };
       return data.variableName;
     })
     .filter(Boolean) as string[];
 
-  // Extract indices from existing names
-  const indices: number[] = [];
-  for (const name of existingNames) {
-    if (name === baseName) {
-      indices.push(0); // Base name counts as index 0
-    } else if (name.startsWith(baseName)) {
-      const suffix = name.slice(baseName.length);
-      const match = INDEX_SUFFIX_REGEX.exec(suffix);
-      if (match) {
-        const matchedIndex = match[1];
-        if (matchedIndex) {
-          indices.push(Number.parseInt(matchedIndex, 10));
-        }
-      }
-    }
+  if (!existingNames.includes(trimmedName)) {
+    return trimmedName;
   }
 
-  // Find the next available index
-  let index = 1;
-  while (indices.includes(index)) {
-    index += 1;
-  }
+  const baseName = extractBaseName(trimmedName);
+  const indices = extractIndicesFromNames(existingNames, baseName);
+  const nextIndex = findNextAvailableIndex(indices);
 
-  // If base name is not used, use it; otherwise use indexed version
-  if (!existingNames.includes(baseName)) {
-    return baseName;
-  }
-
-  return `${baseName}${index}`;
+  return `${baseName}${nextIndex}`;
 }

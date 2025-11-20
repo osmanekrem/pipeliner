@@ -3,7 +3,7 @@ import {
   httpRequestNodeDataSchema,
 } from "@osman-boru/validation";
 import { useForm, useStore } from "@tanstack/react-form";
-import type { Edge, Node } from "@xyflow/react";
+import { useReactFlow } from "@xyflow/react";
 import { useEffect } from "react";
 import ComputedInput from "@/components/computed-input";
 import { Button } from "@/components/ui/button";
@@ -25,8 +25,6 @@ type HttpRequestNodeDialogProps = {
   readonly onSubmit: (data: HttpRequestNodeData) => void;
   readonly defaultOptions: Partial<HttpRequestNodeData>;
   readonly nodeId: string;
-  readonly getNodes: () => Node[];
-  readonly getEdges: () => Edge[];
   readonly executionContext?: Record<string, unknown>;
 };
 
@@ -36,19 +34,24 @@ export default function HttpRequestNodeDialog({
   onSubmit,
   defaultOptions,
   nodeId,
-  getNodes,
-  getEdges,
   executionContext,
 }: HttpRequestNodeDialogProps) {
+  const { getNodes, getEdges } = useReactFlow();
   const form = useForm({
     defaultValues: {
       endpoint: defaultOptions.endpoint ?? "",
       method: defaultOptions.method ?? "GET",
       body: defaultOptions.body ?? "",
-      variableName: defaultOptions.variableName ?? "",
     },
     onSubmit: ({ value }) => {
-      onSubmit(value);
+      const nodes = getNodes();
+      const currentNode = nodes.find((node) => node.id === nodeId);
+      const variableName =
+        (currentNode?.data as { variableName?: string })?.variableName ?? "";
+      onSubmit({
+        ...value,
+        variableName,
+      });
       onOpenChange(false);
     },
     validators: {
@@ -62,16 +65,11 @@ export default function HttpRequestNodeDialog({
         endpoint: defaultOptions.endpoint ?? "",
         method: defaultOptions.method ?? "GET",
         body: defaultOptions.body ?? "",
-        variableName: defaultOptions.variableName ?? "",
       });
     }
   }, [defaultOptions, open, form]);
 
   const watchMethod = useStore(form.baseStore, (state) => state.values.method);
-  const watchVariableName = useStore(
-    form.baseStore,
-    (state) => state.values.variableName
-  );
   const shouldShowBody = ["POST", "PUT", "PATCH"].includes(watchMethod);
 
   const nodes = open ? getNodes() : [];
@@ -81,16 +79,10 @@ export default function HttpRequestNodeDialog({
     <BaseNodeDialogLayout
       description="Configure settings for the HTTP request node."
       executionContext={executionContext}
-      getEdges={getEdges}
-      getNodes={getNodes}
       nodeId={nodeId}
       onOpenChange={onOpenChange}
-      onVariableNameChange={(value) => {
-        form.setFieldValue("variableName", value);
-      }}
       open={open}
       title="HTTP Request"
-      variableName={watchVariableName}
     >
       <form
         className="min-h-0 flex-1 py-2.5"

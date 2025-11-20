@@ -1,12 +1,9 @@
-import type { Edge, Node } from "@xyflow/react";
 import { BaseNodeDialogLayout } from "@/features/pipelines/ui/components/editor/base-node-dialog-layout";
 
 type ManualTriggerNodeDialogProps = {
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly nodeId: string;
-  readonly getNodes: () => Node[];
-  readonly getEdges: () => Edge[];
   readonly executionContext?: Record<string, unknown>;
 };
 
@@ -14,16 +11,12 @@ export default function ManualTriggerNodeDialog({
   open,
   onOpenChange,
   nodeId,
-  getNodes,
-  getEdges,
   executionContext,
 }: ManualTriggerNodeDialogProps) {
   return (
     <BaseNodeDialogLayout
       description="Configure settings for the manual trigger node."
       executionContext={executionContext}
-      getEdges={getEdges}
-      getNodes={getNodes}
       nodeId={nodeId}
       onOpenChange={onOpenChange}
       open={open}

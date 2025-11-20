@@ -1,24 +1,27 @@
+import { useReactFlow } from "@xyflow/react";
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { ensureUniqueVariableName } from "@/features/pipelines/lib/utils/node-variable-name";
 
 type EditableVariableNameProps = {
-  readonly variableName?: string;
-  readonly onVariableNameChange?: (value: string) => void;
+  readonly nodeId: string;
 };
 
-export function EditableVariableName({
-  variableName,
-  onVariableNameChange,
-}: EditableVariableNameProps) {
+export function EditableVariableName({ nodeId }: EditableVariableNameProps) {
+  const { getNodes, setNodes } = useReactFlow();
   const [isEditing, setIsEditing] = useState(false);
-  const [localVariableName, setLocalVariableName] = useState(
-    variableName ?? ""
-  );
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [localVariableName, setLocalVariableName] = useState("");
+
+  const nodes = getNodes();
+  const currentNode = nodes.find((node) => node.id === nodeId);
+  const variableName =
+    (currentNode?.data as { variableName?: string })?.variableName ?? "";
 
   useEffect(() => {
-    setLocalVariableName(variableName ?? "");
+    setLocalVariableName(variableName);
   }, [variableName]);
+
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (isEditing && inputRef.current) {
@@ -28,9 +31,45 @@ export function EditableVariableName({
   }, [isEditing]);
 
   const handleSave = () => {
-    if (onVariableNameChange && localVariableName !== variableName) {
-      onVariableNameChange(localVariableName);
+    const trimmedName = localVariableName.trim();
+
+    // If empty, don't save
+    if (!trimmedName) {
+      setLocalVariableName(variableName);
+      setIsEditing(false);
+      return;
     }
+
+    // Ensure the variable name is unique
+    const uniqueVariableName = ensureUniqueVariableName(
+      trimmedName,
+      nodes,
+      nodeId
+    );
+
+    // Update local state if the name was changed to ensure uniqueness
+    if (uniqueVariableName !== trimmedName) {
+      setLocalVariableName(uniqueVariableName);
+    }
+
+    // Save if different from current
+    if (uniqueVariableName !== variableName) {
+      setNodes((prev) =>
+        prev.map((node) => {
+          if (node.id === nodeId) {
+            return {
+              ...node,
+              data: {
+                ...node.data,
+                variableName: uniqueVariableName,
+              },
+            };
+          }
+          return node;
+        })
+      );
+    }
+
     setIsEditing(false);
   };
 
@@ -38,14 +77,10 @@ export function EditableVariableName({
     if (event.key === "Enter") {
       handleSave();
     } else if (event.key === "Escape") {
-      setLocalVariableName(variableName ?? "");
+      setLocalVariableName(variableName);
       setIsEditing(false);
     }
   };
-
-  if (variableName === undefined && !onVariableNameChange) {
-    return null;
-  }
 
   if (isEditing) {
     return (

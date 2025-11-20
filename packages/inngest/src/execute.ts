@@ -2,6 +2,7 @@ import {
   httpRequestChannel,
   inngestClient,
   manualTriggerChannel,
+  webhookTriggerChannel,
 } from "@osman-boru/inngest-client";
 import { NonRetriableError } from "inngest";
 import { getExecutor } from "./executor-registry";
@@ -11,7 +12,7 @@ export const executePipeline = inngestClient.createFunction(
   { id: "execute-pipeline", retries: 0 },
   {
     event: "pipelines/execute.pipeline",
-    channels: [httpRequestChannel, manualTriggerChannel],
+    channels: [httpRequestChannel, manualTriggerChannel, webhookTriggerChannel],
   },
 
   async ({ event, step, publish }) => {

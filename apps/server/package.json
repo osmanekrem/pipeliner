@@ -20,7 +20,8 @@
     "@osman-boru/auth": "workspace:*",
     "@osman-boru/db": "workspace:*",
     "@osman-boru/validation": "workspace:*",
-    "@osman-boru/inngest": "workspace:*"
+    "@osman-boru/inngest": "workspace:*",
+    "@osman-boru/inngest-client": "workspace:*"
   },
   "devDependencies": {
     "typescript": "catalog:",

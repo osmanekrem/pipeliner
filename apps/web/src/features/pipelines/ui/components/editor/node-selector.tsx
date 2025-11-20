@@ -1,12 +1,8 @@
 import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
 import { createId } from "@paralleldrive/cuid2";
 import { useReactFlow } from "@xyflow/react";
-import { GlobeIcon, MousePointerIcon } from "lucide-react";
+import { GlobeIcon, MousePointerIcon, WebhookIcon } from "lucide-react";
 import { useCallback } from "react";
-import {
-  canAddNodeType,
-  normalizeNodes,
-} from "@/features/pipelines/lib/utils/node-management";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -16,6 +12,11 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  canAddNodeType,
+  normalizeNodes,
+} from "@/features/pipelines/lib/utils/node-management";
+import { generateDefaultVariableName } from "@/features/pipelines/lib/utils/node-variable-name";
 
 export type NodeTypeOption = {
   type: NodeType;
@@ -30,6 +31,12 @@ export const triggerNodes: NodeTypeOption[] = [
     label: "Trigger Manually",
     description: "Trigger the pipeline manually",
     icon: MousePointerIcon,
+  },
+  {
+    type: nodeTypeSchema.enum.WEBHOOK_TRIGGER,
+    label: "Webhook Trigger",
+    description: "Trigger the pipeline via webhook",
+    icon: WebhookIcon,
   },
 ];
 
@@ -77,10 +84,23 @@ export function NodeSelector({
               y: window.innerHeight / 2 + 200 * (Math.random() - 0.5),
             });
 
+        const newNodeId = createId();
+
+        // Generate default variable name based on node label
+        const defaultVariableName = generateDefaultVariableName(
+          node.label,
+          node.type,
+          nodes,
+          newNodeId
+        );
+
         const newNode = {
-          id: createId(),
+          id: newNodeId,
           position,
-          data: { label: node.label },
+          data: {
+            label: node.label,
+            variableName: defaultVariableName,
+          },
           type: node.type,
         };
 

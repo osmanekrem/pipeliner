@@ -1,6 +1,5 @@
 import { nodeTypeSchema } from "@osman-boru/validation";
 import type { NodeProps } from "@xyflow/react";
-import { useReactFlow } from "@xyflow/react";
 import { MousePointerIcon } from "lucide-react";
 import { memo, useState } from "react";
 import { useExecutionContext } from "@/features/pipelines/hooks/use-execution-context";
@@ -10,7 +9,6 @@ import ManualTriggerNodeDialog from "./manual-trigger-node-dialog";
 
 export const ManualTriggerNode = memo((props: NodeProps) => {
   const [open, setOpen] = useState(false);
-  const { getNodes, getEdges } = useReactFlow();
   const nodeStatus = useNodeStatus({
     nodeId: props.id,
     channel: "manual-trigger-execution",
@@ -29,8 +27,6 @@ export const ManualTriggerNode = memo((props: NodeProps) => {
     <>
       <ManualTriggerNodeDialog
         executionContext={executionContext}
-        getEdges={getEdges}
-        getNodes={getNodes}
         nodeId={props.id}
         onOpenChange={setOpen}
         open={open}
