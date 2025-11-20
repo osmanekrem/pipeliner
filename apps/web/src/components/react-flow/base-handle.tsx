@@ -11,8 +11,15 @@ export function BaseHandle({
   ...props
 }: ComponentProps<typeof Handle>) {
   const connections = useNodeConnections({
+    handleId: props.id ?? undefined,
     handleType: props.type,
   });
+
+  // Source handle (output) için sadece bir bağlantıya izin ver
+  // Target handle (input) için birden fazla bağlantıya izin ver
+  const isConnectable =
+    props.type === "target" ? true : connections.length === 0;
+
   return (
     <Handle
       {...props}
@@ -20,7 +27,7 @@ export function BaseHandle({
         "h-[11px] w-[11px] rounded-full border border-slate-300 bg-slate-100 transition dark:border-secondary dark:bg-secondary",
         className
       )}
-      isConnectable={connections.length === 0}
+      isConnectable={isConnectable}
     >
       {children}
     </Handle>

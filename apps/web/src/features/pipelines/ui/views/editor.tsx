@@ -91,8 +91,29 @@ export default function PipelineEditor() {
     []
   );
   const onConnect = useCallback(
-    (params: Connection) =>
-      setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
+    (params: Connection) => {
+      if (!params.source || !params.target) return;
+
+      setEdges((edgesSnapshot) => {
+        // Aynı source handle'dan çıkan mevcut bağlantıyı bul
+        const existingEdgeIndex = edgesSnapshot.findIndex(
+          (edge) =>
+            edge.source === params.source &&
+            edge.sourceHandle === params.sourceHandle
+        );
+
+        // Eğer aynı source handle'dan başka bir bağlantı varsa, onu kaldır
+        let updatedEdges = edgesSnapshot;
+        if (existingEdgeIndex !== -1) {
+          updatedEdges = edgesSnapshot.filter(
+            (_, index) => index !== existingEdgeIndex
+          );
+        }
+
+        // Yeni bağlantıyı ekle
+        return addEdge(params, updatedEdges);
+      });
+    },
     []
   );
 
