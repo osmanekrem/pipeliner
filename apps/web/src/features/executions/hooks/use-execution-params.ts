@@ -46,4 +46,10 @@ export const useExecutionSearchParams = () =>
     completedAtEndDate: parseAsString.withOptions({
       clearOnDefault: true,
     }),
+    durationMin: parseAsInteger.withOptions({
+      clearOnDefault: true,
+    }),
+    durationMax: parseAsInteger.withOptions({
+      clearOnDefault: true,
+    }),
   });

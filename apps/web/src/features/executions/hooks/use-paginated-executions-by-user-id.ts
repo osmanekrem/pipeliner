@@ -17,6 +17,8 @@ export const usePaginatedExecutionsByUserId = () => {
     startedAtEndDate,
     completedAtStartDate,
     completedAtEndDate,
+    durationMin,
+    durationMax,
     page,
     limit,
   } = params;
@@ -46,16 +48,25 @@ export const usePaginatedExecutionsByUserId = () => {
 
   // Include date strings - validation schema will transform them to Date objects
   if (startedAtStartDate) {
-    executionParams.startedAtStartDate = startedAtStartDate;
+    executionParams.startedAtStartDate = startedAtStartDate as unknown as Date;
   }
   if (startedAtEndDate) {
-    executionParams.startedAtEndDate = startedAtEndDate;
+    executionParams.startedAtEndDate = startedAtEndDate as unknown as Date;
   }
   if (completedAtStartDate) {
-    executionParams.completedAtStartDate = completedAtStartDate;
+    executionParams.completedAtStartDate =
+      completedAtStartDate as unknown as Date;
   }
   if (completedAtEndDate) {
-    executionParams.completedAtEndDate = completedAtEndDate;
+    executionParams.completedAtEndDate = completedAtEndDate as unknown as Date;
+  }
+
+  // Include duration filters
+  if (durationMin !== null && durationMin !== undefined) {
+    executionParams.durationMin = durationMin;
+  }
+  if (durationMax !== null && durationMax !== undefined) {
+    executionParams.durationMax = durationMax;
   }
 
   return useQuery(

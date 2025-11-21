@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
 import { DateRangeFilter } from "@/components/date-range-filter";
+import { DurationRangeFilter } from "@/components/duration-range-filter";
 import {
   FacetedFilter,
   type FacetedFilterOption,
@@ -102,6 +103,31 @@ export default function ExecutionFilter() {
     });
   };
 
+  const handleDurationMinChange = (duration: number | null) => {
+    setParams({
+      ...params,
+      durationMin: duration,
+      page: 1,
+    });
+  };
+
+  const handleDurationMaxChange = (duration: number | null) => {
+    setParams({
+      ...params,
+      durationMax: duration,
+      page: 1,
+    });
+  };
+
+  const handleClearDuration = () => {
+    setParams({
+      ...params,
+      durationMin: null,
+      durationMax: null,
+      page: 1,
+    });
+  };
+
   const selectedStatus = params.status ?? [];
   const selectedPipeline = params.pipelineId ?? [];
 
@@ -134,6 +160,14 @@ export default function ExecutionFilter() {
         onStartDateChange={handleCompletedAtStartDateChange}
         startDate={params.completedAtStartDate ?? null}
         title="Completed At"
+      />
+      <DurationRangeFilter
+        maxDuration={params.durationMax ?? null}
+        minDuration={params.durationMin ?? null}
+        onClear={handleClearDuration}
+        onMaxDurationChange={handleDurationMaxChange}
+        onMinDurationChange={handleDurationMinChange}
+        title="Duration"
       />
     </div>
   );

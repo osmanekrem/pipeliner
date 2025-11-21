@@ -11,7 +11,7 @@ import type {
   UserIdSchema,
 } from "@osman-boru/validation";
 import type { SQL } from "drizzle-orm";
-import { and, asc, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
 
 const getEndOfDayIfNeeded = (date: Date): Date => {
   // If time is 00:00:00.000, treat it as "end of day" for that date
@@ -53,6 +53,33 @@ const buildDateRangeConditions = (
       lte(execution.completedAt, getEndOfDayIfNeeded(completedAtEndDate))
     );
   }
+  return conditions;
+};
+
+const buildDurationConditions = (
+  durationMin?: number,
+  durationMax?: number
+): SQL[] => {
+  const conditions: SQL[] = [];
+
+  // Duration only makes sense for completed executions
+  // Calculate duration as EXTRACT(EPOCH FROM (completedAt - startedAt))
+  if (durationMin !== undefined || durationMax !== undefined) {
+    // First, ensure we only filter completed executions
+    conditions.push(sql`${execution.completedAt} IS NOT NULL`);
+
+    if (durationMin !== undefined) {
+      conditions.push(
+        sql`EXTRACT(EPOCH FROM (${execution.completedAt} - ${execution.startedAt})) >= ${durationMin}`
+      );
+    }
+    if (durationMax !== undefined) {
+      conditions.push(
+        sql`EXTRACT(EPOCH FROM (${execution.completedAt} - ${execution.startedAt})) <= ${durationMax}`
+      );
+    }
+  }
+
   return conditions;
 };
 
@@ -213,6 +240,8 @@ export const executionsRepository = (
       startedAtEndDate,
       completedAtStartDate,
       completedAtEndDate,
+      durationMin,
+      durationMax,
       sort,
       sortBy,
     } = data;
@@ -230,7 +259,8 @@ export const executionsRepository = (
         startedAtEndDate,
         completedAtStartDate,
         completedAtEndDate
-      )
+      ),
+      ...buildDurationConditions(durationMin, durationMax)
     );
 
     const whereClause = and(...conditions);

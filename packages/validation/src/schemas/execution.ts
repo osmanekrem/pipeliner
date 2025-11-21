@@ -123,6 +123,8 @@ export const executionFindManyByUserIdPaginatedSchema = z.object({
       z.date()
     )
     .optional(),
+  durationMin: z.number().int().min(0).optional(),
+  durationMax: z.number().int().min(0).optional(),
   sort: z.enum(["asc", "desc"]).default("desc"),
   sortBy: z.enum(["startedAt", "completedAt"]).default("startedAt"),
 });
