@@ -1,4 +1,5 @@
 import { useInngestSubscription } from "@inngest/realtime/hooks";
+import type { NodeStatus } from "@osman-boru/inngest";
 import type { NodeType } from "@osman-boru/validation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -16,9 +17,7 @@ export function useNodeStatus({
   topic,
   nodeType,
 }: UseNodeStatusProps) {
-  const [status, setStatus] = useState<
-    "initial" | "loading" | "success" | "error"
-  >("initial");
+  const [status, setStatus] = useState<NodeStatus>("initial");
   const { data } = useInngestSubscription({
     refreshToken: () => tokenFetcher(nodeType),
     enabled: true,

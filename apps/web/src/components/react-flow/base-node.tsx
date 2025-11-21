@@ -1,7 +1,7 @@
+import type { NodeStatus } from "@osman-boru/inngest";
 import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import type { NodeStatus } from "./node-status-indicator";
 
 type BaseNodeProps = ComponentProps<"div"> & {
   status?: NodeStatus;

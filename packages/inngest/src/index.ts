@@ -5,4 +5,4 @@ export * from "./channels";
 export { inngestClient } from "./client";
 export { inngestClientBrowser } from "./client-browser";
 export { inngestServe } from "./serve";
-export type { ChannelStatusMessage } from "./types";
+export type { ChannelStatusMessage, NodeStatus } from "./types";

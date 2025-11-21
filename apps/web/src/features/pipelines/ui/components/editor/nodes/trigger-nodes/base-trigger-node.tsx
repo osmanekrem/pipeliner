@@ -1,13 +1,11 @@
+import type { NodeStatus } from "@osman-boru/inngest";
 import { type NodeProps, Position } from "@xyflow/react";
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { memo } from "react";
 import { BaseHandle } from "@/components/react-flow/base-handle";
 import { BaseNode, BaseNodeContent } from "@/components/react-flow/base-node";
-import {
-  type NodeStatus,
-  NodeStatusIndicator,
-} from "@/components/react-flow/node-status-indicator";
+import { NodeStatusIndicator } from "@/components/react-flow/node-status-indicator";
 import { usePipelineNodeManagement } from "@/features/pipelines/hooks/use-pipeline-node-management";
 import PipelineNode from "../../pipeline-node";
 

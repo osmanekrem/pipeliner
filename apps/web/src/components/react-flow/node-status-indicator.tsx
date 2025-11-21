@@ -1,9 +1,8 @@
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
+import type { NodeStatus } from "@osman-boru/inngest";
 
 import { cn } from "@/lib/utils";
-
-export type NodeStatus = "loading" | "success" | "error" | "initial";
 
 export type NodeStatusVariant = "overlay" | "border";
 

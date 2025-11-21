@@ -17,9 +17,11 @@ export type NodeExecutor<TData = Record<string, unknown>> = (
   params: NodeExecutorParams<TData>
 ) => Promise<PipelineContext>;
 
+export type NodeStatus = "loading" | "success" | "error" | "initial";
+
 export type ChannelStatusMessage = {
   nodeId: string;
-  status: "loading" | "success" | "error";
+  status: NodeStatus;
   executionContext?: Record<string, unknown>;
   message?: string;
 };
