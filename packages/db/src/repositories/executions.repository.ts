@@ -6,6 +6,7 @@ import type {
   ExecutionFindManyByPipelineIdSchema,
   ExecutionFindManyByUserIdPaginatedSchema,
   ExecutionFindManyPaginateSchema,
+  ExecutionUpdateByInngestEventIdSchema,
   ExecutionUpdateSchema,
   UserIdSchema,
 } from "@osman-boru/validation";
@@ -37,6 +38,18 @@ export const executionsRepository = (
       .update(execution)
       .set(data)
       .where(eq(execution.id, data.id))
+      .returning();
+    return result;
+  },
+
+  updateByInngestEventId: async (
+    data: ExecutionUpdateByInngestEventIdSchema
+  ) => {
+    const { inngestEventId, ...updateData } = data;
+    const [result] = await drizzle
+      .update(execution)
+      .set(updateData)
+      .where(eq(execution.inngestEventId, inngestEventId))
       .returning();
     return result;
   },

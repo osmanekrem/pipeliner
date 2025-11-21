@@ -26,6 +26,19 @@ export const executionUpdateSchema = z.object({
 
 export type ExecutionUpdateSchema = z.infer<typeof executionUpdateSchema>;
 
+export const executionUpdateByInngestEventIdSchema = z.object({
+  inngestEventId: z.string(),
+  status: executionStatusSchema.optional(),
+  completedAt: z.date().optional(),
+  error: z.string().nullable().optional(),
+  errorStack: z.string().nullable().optional(),
+  result: z.record(z.string(), z.any()).optional(),
+});
+
+export type ExecutionUpdateByInngestEventIdSchema = z.infer<
+  typeof executionUpdateByInngestEventIdSchema
+>;
+
 export const executionDeleteSchema = z.object({
   id: idSchema,
 });
