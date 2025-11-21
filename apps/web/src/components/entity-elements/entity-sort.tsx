@@ -69,7 +69,7 @@ export default function EntitySort({
               <FieldLabel>Sort by</FieldLabel>
               <Select
                 onValueChange={(value) => onSortByChange(value)}
-                value={sortBy || undefined}
+                value={sortBy || ""}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select field" />
@@ -87,7 +87,7 @@ export default function EntitySort({
               <FieldLabel>Direction</FieldLabel>
               <Select
                 onValueChange={(value) => onSortChange(value as "asc" | "desc")}
-                value={sort || undefined}
+                value={sort || ""}
               >
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select direction" />
