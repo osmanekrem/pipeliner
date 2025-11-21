@@ -120,8 +120,20 @@ export const executionsRepository = (
 
     const [result, [totalResult]] = await Promise.all([
       drizzle
-        .select()
+        .select({
+          id: execution.id,
+          pipelineId: execution.pipelineId,
+          inngestEventId: execution.inngestEventId,
+          startedAt: execution.startedAt,
+          completedAt: execution.completedAt,
+          status: execution.status,
+          error: execution.error,
+          errorStack: execution.errorStack,
+          result: execution.result,
+          pipelineName: pipeline.name,
+        })
         .from(execution)
+        .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
         .where(whereClause)
         .limit(limit)
         .offset((page - 1) * limit)
@@ -191,6 +203,7 @@ export const executionsRepository = (
           error: execution.error,
           errorStack: execution.errorStack,
           result: execution.result,
+          pipelineName: pipeline.name,
         })
         .from(execution)
         .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))

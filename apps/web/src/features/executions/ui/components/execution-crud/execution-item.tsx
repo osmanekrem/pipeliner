@@ -1,7 +1,9 @@
-import { formatDistanceToNow } from "date-fns";
-import { PlayCircleIcon } from "lucide-react";
+import type { ExecutionStatusSchema } from "@osman-boru/validation";
+import { differenceInSeconds, formatDistanceToNow } from "date-fns";
+import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
 import EntityItem from "@/components/entity-elements/entity-item";
 import type { Execution } from "@/features/executions/types";
+import { cn } from "@/lib/utils";
 import { useDeleteExecutionMutation } from "../../../lib/mutations";
 
 type ExecutionItemProps = {
@@ -21,8 +23,18 @@ const getStatusColor = (status: string) => {
   }
 };
 
-const getStatusClasses = (status: string) =>
-  `rounded px-2 py-0.5 text-xs font-medium ${getStatusColor(status)}`;
+const getStatusIcon = (status: ExecutionStatusSchema) => {
+  switch (status) {
+    case "success":
+      return <CheckCircleIcon className="size-5" />;
+    case "failed":
+      return <XCircleIcon className="size-5" />;
+    case "running":
+      return <Loader2Icon className="size-5 animate-spin" />;
+    default:
+      return null;
+  }
+};
 
 export default function ExecutionItem({ data }: ExecutionItemProps) {
   const { mutateAsync: deleteExecution, isPending: isDeleting } =
@@ -32,18 +44,25 @@ export default function ExecutionItem({ data }: ExecutionItemProps) {
     await deleteExecution({ id: data.id });
   };
 
-  const statusDisplay =
-    data.status.charAt(0).toUpperCase() + data.status.slice(1);
   const timeDisplay = data.completedAt
     ? `Completed ${formatDistanceToNow(new Date(data.completedAt))} ago`
     : `Started ${formatDistanceToNow(new Date(data.startedAt))} ago`;
+
+  const duration = data.completedAt
+    ? differenceInSeconds(data.completedAt, data.startedAt)
+    : null;
 
   return (
     <EntityItem
       href={`/executions/${data.id}`}
       image={
-        <div className="flex size-8 items-center justify-center rounded-md bg-primary/10">
-          <PlayCircleIcon className="size-5" />
+        <div
+          className={cn(
+            "flex size-8 items-center justify-center rounded-md",
+            getStatusColor(data.status)
+          )}
+        >
+          {getStatusIcon(data.status)}
         </div>
       }
       isRemoving={isDeleting}
@@ -52,10 +71,10 @@ export default function ExecutionItem({ data }: ExecutionItemProps) {
         <div className="flex items-center gap-2">
           <span>{timeDisplay}</span>
           <span className="text-muted-foreground">•</span>
-          <span className={getStatusClasses(data.status)}>{statusDisplay}</span>
+          <span>{duration ? `${duration}s` : "Running..."}</span>
         </div>
       }
-      title={`Execution ${data.id.slice(0, 8)}`}
+      title={`Execution for ${data.pipelineName} (${data.id.slice(0, 8)}...)`}
     />
   );
 }
