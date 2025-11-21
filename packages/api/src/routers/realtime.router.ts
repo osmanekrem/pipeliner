@@ -1,4 +1,4 @@
-import { inngestClient, tokenRegistry } from "@osman-boru/inngest-client";
+import { inngestClient, tokenRegistry } from "@osman-boru/inngest";
 import {
   nodeTypeSchema,
   pipelineUpdateRelationsSchema,

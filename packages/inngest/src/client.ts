@@ -6,6 +6,3 @@ export const inngestClient = new Inngest({
   id: "osman-boru",
   middleware: [realtimeMiddleware()],
 });
-
-export * from "./channels";
-export * from "./actions";

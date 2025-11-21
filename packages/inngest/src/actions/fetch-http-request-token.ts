@@ -1,10 +1,10 @@
 import { getSubscriptionToken } from "@inngest/realtime";
 import { inngestClientBrowser } from "../client-browser";
-
-export async function fetchWebhookTriggerToken() {
+export async function fetchHttpRequestToken() {
   const token = await getSubscriptionToken(inngestClientBrowser, {
-    channel: "webhook-trigger-execution",
+    channel: "http-request-execution",
     topics: ["status"],
   });
   return token;
 }
+

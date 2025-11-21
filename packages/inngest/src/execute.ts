@@ -1,10 +1,11 @@
+import type { Node } from "@osman-boru/db";
+import { NonRetriableError } from "inngest";
 import {
   httpRequestChannel,
-  inngestClient,
   manualTriggerChannel,
   webhookTriggerChannel,
-} from "@osman-boru/inngest-client";
-import { NonRetriableError } from "inngest";
+} from "./channels";
+import { inngestClient } from "./client";
 import { getExecutor } from "./executor-registry";
 import { topologicalSort } from "./topological-sort";
 
@@ -24,7 +25,7 @@ export const executePipeline = inngestClient.createFunction(
     }
 
     const triggerNode = pipeline.nodes.find(
-      (node) => node.id === triggerNodeId
+      (node: Node) => node.id === triggerNodeId
     );
 
     if (!triggerNode) {
@@ -37,30 +38,24 @@ export const executePipeline = inngestClient.createFunction(
 
     let context = event.data.initialData || {};
 
-    try {
-      for (const node of sortedNodes) {
-        console.log("node", node);
-        const executor = getExecutor(node.type);
-        context = await executor({
-          data: node.data as Record<string, unknown>,
-          nodeId: node.id,
-          context,
-          step,
-          publish,
-        });
-        console.log("context", context);
-      }
-
-      console.log("finalcontext", context);
-
-      return {
-        pipeline,
-        result: context,
-      };
-    } catch (error) {
-      // Error messages are already published by individual executors
-      // Re-throw to let Inngest handle the error
-      throw error;
+    for (const node of sortedNodes) {
+      console.log("node", node);
+      const executor = getExecutor(node.type);
+      context = await executor({
+        data: node.data as Record<string, unknown>,
+        nodeId: node.id,
+        context,
+        step,
+        publish,
+      });
+      console.log("context", context);
     }
+
+    console.log("finalcontext", context);
+
+    return {
+      pipeline,
+      result: context,
+    };
   }
 );

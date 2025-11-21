@@ -4,12 +4,12 @@ import { manualTriggerExecutor } from "./executors/manual-trigger";
 import { webhookTriggerExecutor } from "./executors/webhook-trigger";
 import type { NodeExecutor } from "./types";
 
-export const executorRegistry: Record<NodeType, NodeExecutor> = {
+export const executorRegistry = {
   [nodeTypeSchema.enum.INITIAL]: manualTriggerExecutor,
   [nodeTypeSchema.enum.MANUAL_TRIGGER]: manualTriggerExecutor,
   [nodeTypeSchema.enum.HTTP_REQUEST]: httpRequestExecutor,
   [nodeTypeSchema.enum.WEBHOOK_TRIGGER]: webhookTriggerExecutor,
-};
+} as Record<NodeType, NodeExecutor>;
 
 export const getExecutor = (nodeType: NodeType): NodeExecutor => {
   const executor = executorRegistry[nodeType];

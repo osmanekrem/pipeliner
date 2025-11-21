@@ -1,6 +1,6 @@
 import { pipelineService } from "@osman-boru/api/services/pipeline.service";
 import { db, nodeRepository } from "@osman-boru/db";
-import { inngestClient } from "@osman-boru/inngest-client";
+import { inngestClient } from "@osman-boru/inngest";
 import type { WebhookTriggerNodeData } from "@osman-boru/validation";
 import { nodeTypeSchema } from "@osman-boru/validation";
 import type { Context } from "hono";

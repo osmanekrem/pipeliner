@@ -1,6 +1,6 @@
-import { webhookTriggerChannel } from "@osman-boru/inngest-client";
 import type { WebhookTriggerNodeData } from "@osman-boru/validation";
 import { NonRetriableError } from "inngest";
+import { webhookTriggerChannel } from "../channels";
 import type { NodeExecutor } from "../types";
 
 export const webhookTriggerExecutor: NodeExecutor<

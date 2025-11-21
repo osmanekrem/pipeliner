@@ -1,8 +1,8 @@
-import { httpRequestChannel } from "@osman-boru/inngest-client";
 import { compileTemplate } from "@osman-boru/template";
 import { NonRetriableError } from "inngest";
 import type { Options as KyOptions } from "ky";
 import ky from "ky";
+import { httpRequestChannel } from "../channels";
 import type { NodeExecutor } from "../types";
 
 type HttpRequestData = {

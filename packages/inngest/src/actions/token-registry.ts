@@ -12,3 +12,4 @@ export const tokenRegistry: Record<
   [nodeTypeSchema.enum.HTTP_REQUEST]: fetchHttpRequestToken,
   [nodeTypeSchema.enum.WEBHOOK_TRIGGER]: fetchWebhookTriggerToken,
 } as const;
+

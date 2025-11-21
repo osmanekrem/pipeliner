@@ -24,7 +24,7 @@
   "dependencies": {
     "@osman-boru/auth": "workspace:*",
     "@osman-boru/db": "workspace:*",
-    "@osman-boru/inngest-client": "workspace:*",
+    "@osman-boru/inngest": "workspace:*",
     "@osman-boru/validation": "workspace:*",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",

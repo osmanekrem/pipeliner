@@ -25,7 +25,6 @@
     "@osman-boru/api": "workspace:*",
     "@osman-boru/auth": "workspace:*",
     "@osman-boru/inngest": "workspace:*",
-    "@osman-boru/inngest-client": "workspace:*",
     "@osman-boru/template": "workspace:*",
     "@osman-boru/validation": "workspace:*",
     "@paralleldrive/cuid2": "^3.0.4",

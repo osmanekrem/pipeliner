@@ -1,4 +1,4 @@
-import { manualTriggerChannel } from "@osman-boru/inngest-client";
+import { manualTriggerChannel } from "../channels";
 import type { NodeExecutor } from "../types";
 
 type ManualTriggerData = Record<string, unknown>;

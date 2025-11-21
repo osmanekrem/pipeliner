@@ -23,7 +23,6 @@
         "@osman-boru/auth": "workspace:*",
         "@osman-boru/db": "workspace:*",
         "@osman-boru/inngest": "workspace:*",
-        "@osman-boru/inngest-client": "workspace:*",
         "@osman-boru/validation": "workspace:*",
         "@trpc/server": "catalog:",
         "better-auth": "catalog:",
@@ -56,7 +55,6 @@
         "@osman-boru/api": "workspace:*",
         "@osman-boru/auth": "workspace:*",
         "@osman-boru/inngest": "workspace:*",
-        "@osman-boru/inngest-client": "workspace:*",
         "@osman-boru/template": "workspace:*",
         "@osman-boru/validation": "workspace:*",
         "@paralleldrive/cuid2": "^3.0.4",
@@ -115,7 +113,7 @@
       "dependencies": {
         "@osman-boru/auth": "workspace:*",
         "@osman-boru/db": "workspace:*",
-        "@osman-boru/inngest-client": "workspace:*",
+        "@osman-boru/inngest": "workspace:*",
         "@osman-boru/validation": "workspace:*",
         "@trpc/client": "catalog:",
         "@trpc/server": "catalog:",
@@ -179,26 +177,7 @@
       "dependencies": {
         "@inngest/realtime": "^0.4.5",
         "@osman-boru/db": "workspace:*",
-        "@osman-boru/inngest-client": "workspace:*",
         "@osman-boru/template": "workspace:*",
-        "@osman-boru/validation": "workspace:*",
-        "inngest": "^3.45.1",
-        "ky": "^1.14.0",
-        "toposort": "^2.0.2",
-      },
-      "devDependencies": {
-        "@osman-boru/config": "workspace:*",
-        "tsdown": "catalog:",
-      },
-      "peerDependencies": {
-        "typescript": "^5",
-      },
-    },
-    "packages/inngest-client": {
-      "name": "@osman-boru/inngest-client",
-      "dependencies": {
-        "@inngest/realtime": "^0.4.5",
-        "@osman-boru/db": "workspace:*",
         "@osman-boru/validation": "workspace:*",
         "handlebars": "^4.7.8",
         "inngest": "^3.45.1",
@@ -662,8 +641,6 @@
     "@osman-boru/db": ["@osman-boru/db@workspace:packages/db"],
 
     "@osman-boru/inngest": ["@osman-boru/inngest@workspace:packages/inngest"],
-
-    "@osman-boru/inngest-client": ["@osman-boru/inngest-client@workspace:packages/inngest-client"],
 
     "@osman-boru/template": ["@osman-boru/template@workspace:packages/template"],
 
