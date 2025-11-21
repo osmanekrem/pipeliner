@@ -8,7 +8,9 @@ export const executionStatus = pgEnum("execution_status", [
 ]);
 
 export const execution = pgTable("execution", {
-  id: text("id").primaryKey(),
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
   pipelineId: text("pipeline_id")
     .notNull()
     .references(() => pipeline.id, { onDelete: "cascade" }),

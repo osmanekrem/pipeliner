@@ -1,0 +1,97 @@
+import { z } from "zod";
+import { PAGINATION } from "../constants";
+import { idSchema } from "./general";
+
+export const executionIdSchema = idSchema;
+export type ExecutionIdSchema = z.infer<typeof executionIdSchema>;
+
+export const executionStatusSchema = z.enum(["running", "success", "failed"]);
+export type ExecutionStatusSchema = z.infer<typeof executionStatusSchema>;
+
+export const executionCreateSchema = z.object({
+  pipelineId: idSchema,
+  inngestEventId: z.string(),
+});
+
+export type ExecutionCreateSchema = z.infer<typeof executionCreateSchema>;
+
+export const executionUpdateSchema = z.object({
+  id: idSchema,
+  status: executionStatusSchema,
+  completedAt: z.date().optional(),
+  error: z.string().optional(),
+  errorStack: z.string().optional(),
+  result: z.record(z.string(), z.any()).optional(),
+});
+
+export type ExecutionUpdateSchema = z.infer<typeof executionUpdateSchema>;
+
+export const executionDeleteSchema = z.object({
+  id: idSchema,
+});
+
+export type ExecutionDeleteSchema = z.infer<typeof executionDeleteSchema>;
+
+export const executionFindByIdSchema = z.object({
+  id: idSchema,
+});
+
+export type ExecutionFindByIdSchema = z.infer<typeof executionFindByIdSchema>;
+
+export const executionFindManyByPipelineIdSchema = z.object({
+  pipelineId: idSchema,
+});
+
+export type ExecutionFindManyByPipelineIdSchema = z.infer<
+  typeof executionFindManyByPipelineIdSchema
+>;
+
+export const executionFindManyPaginateSchema = z.object({
+  page: z.number().default(PAGINATION.DEFAULT_PAGE),
+  limit: z
+    .number()
+    .min(
+      PAGINATION.MIN_PAGE_SIZE,
+      `Limit must be greater than ${PAGINATION.MIN_PAGE_SIZE}`
+    )
+    .max(
+      PAGINATION.MAX_PAGE_SIZE,
+      `Limit must be less than ${PAGINATION.MAX_PAGE_SIZE}`
+    )
+    .default(PAGINATION.DEFAULT_PAGE_SIZE),
+  pipelineId: idSchema.optional(),
+  status: executionStatusSchema.optional(),
+  startedAt: z.date().optional(),
+  completedAt: z.date().optional(),
+  sort: z.enum(["asc", "desc"]).default("desc"),
+  sortBy: z.enum(["startedAt", "completedAt"]).default("startedAt"),
+});
+
+export type ExecutionFindManyPaginateSchema = z.infer<
+  typeof executionFindManyPaginateSchema
+>;
+
+export const executionFindManyByUserIdPaginatedSchema = z.object({
+  page: z.number().default(PAGINATION.DEFAULT_PAGE),
+  limit: z
+    .number()
+    .min(
+      PAGINATION.MIN_PAGE_SIZE,
+      `Limit must be greater than ${PAGINATION.MIN_PAGE_SIZE}`
+    )
+    .max(
+      PAGINATION.MAX_PAGE_SIZE,
+      `Limit must be less than ${PAGINATION.MAX_PAGE_SIZE}`
+    )
+    .default(PAGINATION.DEFAULT_PAGE_SIZE),
+  pipelineId: idSchema.optional(),
+  status: executionStatusSchema.optional(),
+  startedAt: z.date().optional(),
+  completedAt: z.date().optional(),
+  sort: z.enum(["asc", "desc"]).default("desc"),
+  sortBy: z.enum(["startedAt", "completedAt"]).default("startedAt"),
+});
+
+export type ExecutionFindManyByUserIdPaginatedSchema = z.infer<
+  typeof executionFindManyByUserIdPaginatedSchema
+>;
