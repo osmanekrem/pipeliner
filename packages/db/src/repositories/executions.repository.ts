@@ -11,7 +11,7 @@ import type {
   UserIdSchema,
 } from "@osman-boru/validation";
 import type { SQL } from "drizzle-orm";
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
 
 export const executionsRepository = (
   drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
@@ -173,11 +173,11 @@ export const executionsRepository = (
     } = data;
 
     const conditions: SQL[] = [eq(pipeline.userId, userId)];
-    if (pipelineId) {
-      conditions.push(eq(execution.pipelineId, pipelineId));
+    if (pipelineId && pipelineId.length > 0) {
+      conditions.push(inArray(execution.pipelineId, pipelineId));
     }
-    if (status) {
-      conditions.push(eq(execution.status, status));
+    if (status && status.length > 0) {
+      conditions.push(inArray(execution.status, status));
     }
     if (startedAt) {
       conditions.push(eq(execution.startedAt, startedAt));

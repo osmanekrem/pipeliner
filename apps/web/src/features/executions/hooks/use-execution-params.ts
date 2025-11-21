@@ -1,5 +1,6 @@
 import { PAGINATION } from "@osman-boru/validation";
 import {
+  parseAsArrayOf,
   parseAsInteger,
   parseAsString,
   parseAsStringEnum,
@@ -23,6 +24,14 @@ export const useExecutionSearchParams = () =>
       clearOnDefault: true,
     }),
     sortBy: parseAsStringEnum(["startedAt", "completedAt"]).withOptions({
+      clearOnDefault: true,
+    }),
+    status: parseAsArrayOf(
+      parseAsStringEnum(["running", "success", "failed"])
+    ).withOptions({
+      clearOnDefault: true,
+    }),
+    pipelineId: parseAsArrayOf(parseAsString).withOptions({
       clearOnDefault: true,
     }),
   });

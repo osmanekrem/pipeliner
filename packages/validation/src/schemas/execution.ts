@@ -97,8 +97,8 @@ export const executionFindManyByUserIdPaginatedSchema = z.object({
       `Limit must be less than ${PAGINATION.MAX_PAGE_SIZE}`
     )
     .default(PAGINATION.DEFAULT_PAGE_SIZE),
-  pipelineId: idSchema.optional(),
-  status: executionStatusSchema.optional(),
+  pipelineId: z.array(idSchema).optional(),
+  status: z.array(executionStatusSchema).optional(),
   startedAt: z.date().optional(),
   completedAt: z.date().optional(),
   sort: z.enum(["asc", "desc"]).default("desc"),
