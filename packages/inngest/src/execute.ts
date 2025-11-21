@@ -24,6 +24,7 @@ export const executePipeline = inngestClient.createFunction(
         await executionRepo.updateByInngestEventId({
           inngestEventId,
           status: "failed",
+          completedAt: new Date(),
           error: event.data.error?.message ?? null,
           errorStack: event.data.error?.stack ?? null,
         });
