@@ -1,5 +1,10 @@
 import { PAGINATION } from "@osman-boru/validation";
-import { parseAsInteger, parseAsString, useQueryStates } from "nuqs";
+import {
+  parseAsInteger,
+  parseAsString,
+  parseAsStringEnum,
+  useQueryStates,
+} from "nuqs";
 
 export const useExecutionSearchParams = () =>
   useQueryStates({
@@ -14,5 +19,10 @@ export const useExecutionSearchParams = () =>
     search: parseAsString.withDefault("").withOptions({
       clearOnDefault: true,
     }),
+    sort: parseAsStringEnum(["asc", "desc"]).withOptions({
+      clearOnDefault: true,
+    }),
+    sortBy: parseAsStringEnum(["startedAt", "completedAt"]).withOptions({
+      clearOnDefault: true,
+    }),
   });
-

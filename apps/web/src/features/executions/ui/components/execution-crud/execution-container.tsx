@@ -2,6 +2,7 @@ import EntityContainer from "@/components/entity-elements/entity-container";
 import ExecutionHeader from "./execution-header";
 import ExecutionPagination from "./execution-pagination";
 import ExecutionSearch from "./execution-search";
+import ExecutionSort from "./execution-sort";
 
 export default function ExecutionContainer({
   children,
@@ -13,6 +14,7 @@ export default function ExecutionContainer({
       header={<ExecutionHeader />}
       pagination={<ExecutionPagination />}
       search={<ExecutionSearch />}
+      sort={<ExecutionSort />}
     >
       {children}
     </EntityContainer>
