@@ -34,4 +34,16 @@ export const useExecutionSearchParams = () =>
     pipelineId: parseAsArrayOf(parseAsString).withOptions({
       clearOnDefault: true,
     }),
+    startedAtStartDate: parseAsString.withOptions({
+      clearOnDefault: true,
+    }),
+    startedAtEndDate: parseAsString.withOptions({
+      clearOnDefault: true,
+    }),
+    completedAtStartDate: parseAsString.withOptions({
+      clearOnDefault: true,
+    }),
+    completedAtEndDate: parseAsString.withOptions({
+      clearOnDefault: true,
+    }),
   });

@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
+import { DateRangeFilter } from "@/components/date-range-filter";
 import {
   FacetedFilter,
   type FacetedFilterOption,
@@ -51,11 +52,61 @@ export default function ExecutionFilter() {
     });
   };
 
+  const handleStartedAtStartDateChange = (date: string | null) => {
+    setParams({
+      ...params,
+      startedAtStartDate: date,
+      page: 1,
+    });
+  };
+
+  const handleStartedAtEndDateChange = (date: string | null) => {
+    setParams({
+      ...params,
+      startedAtEndDate: date,
+      page: 1,
+    });
+  };
+
+  const handleCompletedAtStartDateChange = (date: string | null) => {
+    setParams({
+      ...params,
+      completedAtStartDate: date,
+      page: 1,
+    });
+  };
+
+  const handleCompletedAtEndDateChange = (date: string | null) => {
+    setParams({
+      ...params,
+      completedAtEndDate: date,
+      page: 1,
+    });
+  };
+
+  const handleClearStartedAt = () => {
+    setParams({
+      ...params,
+      startedAtStartDate: null,
+      startedAtEndDate: null,
+      page: 1,
+    });
+  };
+
+  const handleClearCompletedAt = () => {
+    setParams({
+      ...params,
+      completedAtStartDate: null,
+      completedAtEndDate: null,
+      page: 1,
+    });
+  };
+
   const selectedStatus = params.status ?? [];
   const selectedPipeline = params.pipelineId ?? [];
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-4">
       <FacetedFilter
         onSelectionChange={handleStatusChange}
         options={STATUS_OPTIONS}
@@ -67,6 +118,22 @@ export default function ExecutionFilter() {
         options={pipelineOptions}
         selectedValues={selectedPipeline}
         title="Pipeline"
+      />
+      <DateRangeFilter
+        endDate={params.startedAtEndDate ?? null}
+        onClear={handleClearStartedAt}
+        onEndDateChange={handleStartedAtEndDateChange}
+        onStartDateChange={handleStartedAtStartDateChange}
+        startDate={params.startedAtStartDate ?? null}
+        title="Started At"
+      />
+      <DateRangeFilter
+        endDate={params.completedAtEndDate ?? null}
+        onClear={handleClearCompletedAt}
+        onEndDateChange={handleCompletedAtEndDateChange}
+        onStartDateChange={handleCompletedAtStartDateChange}
+        startDate={params.completedAtStartDate ?? null}
+        title="Completed At"
       />
     </div>
   );

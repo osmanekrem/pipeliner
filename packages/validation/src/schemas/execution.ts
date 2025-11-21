@@ -99,8 +99,30 @@ export const executionFindManyByUserIdPaginatedSchema = z.object({
     .default(PAGINATION.DEFAULT_PAGE_SIZE),
   pipelineId: z.array(idSchema).optional(),
   status: z.array(executionStatusSchema).optional(),
-  startedAt: z.date().optional(),
-  completedAt: z.date().optional(),
+  startedAtStartDate: z
+    .preprocess(
+      (val) => (typeof val === "string" ? new Date(val) : val),
+      z.date()
+    )
+    .optional(),
+  startedAtEndDate: z
+    .preprocess(
+      (val) => (typeof val === "string" ? new Date(val) : val),
+      z.date()
+    )
+    .optional(),
+  completedAtStartDate: z
+    .preprocess(
+      (val) => (typeof val === "string" ? new Date(val) : val),
+      z.date()
+    )
+    .optional(),
+  completedAtEndDate: z
+    .preprocess(
+      (val) => (typeof val === "string" ? new Date(val) : val),
+      z.date()
+    )
+    .optional(),
   sort: z.enum(["asc", "desc"]).default("desc"),
   sortBy: z.enum(["startedAt", "completedAt"]).default("startedAt"),
 });

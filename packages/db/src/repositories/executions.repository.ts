@@ -11,7 +11,50 @@ import type {
   UserIdSchema,
 } from "@osman-boru/validation";
 import type { SQL } from "drizzle-orm";
-import { and, asc, count, desc, eq, inArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte } from "drizzle-orm";
+
+const getEndOfDayIfNeeded = (date: Date): Date => {
+  // If time is 00:00:00.000, treat it as "end of day" for that date
+  // Otherwise, use the exact time the user selected
+  const hours = date.getHours();
+  const minutes = date.getMinutes();
+  const seconds = date.getSeconds();
+  const milliseconds = date.getMilliseconds();
+
+  if (hours === 0 && minutes === 0 && seconds === 0 && milliseconds === 0) {
+    const endOfDay = new Date(date);
+    endOfDay.setHours(23, 59, 59, 999);
+    return endOfDay;
+  }
+
+  return date;
+};
+
+const buildDateRangeConditions = (
+  startedAtStartDate?: Date,
+  startedAtEndDate?: Date,
+  completedAtStartDate?: Date,
+  completedAtEndDate?: Date
+): SQL[] => {
+  const conditions: SQL[] = [];
+  if (startedAtStartDate) {
+    conditions.push(gte(execution.startedAt, startedAtStartDate));
+  }
+  if (startedAtEndDate) {
+    conditions.push(
+      lte(execution.startedAt, getEndOfDayIfNeeded(startedAtEndDate))
+    );
+  }
+  if (completedAtStartDate) {
+    conditions.push(gte(execution.completedAt, completedAtStartDate));
+  }
+  if (completedAtEndDate) {
+    conditions.push(
+      lte(execution.completedAt, getEndOfDayIfNeeded(completedAtEndDate))
+    );
+  }
+  return conditions;
+};
 
 export const executionsRepository = (
   drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
@@ -166,8 +209,10 @@ export const executionsRepository = (
       limit,
       pipelineId,
       status,
-      startedAt,
-      completedAt,
+      startedAtStartDate,
+      startedAtEndDate,
+      completedAtStartDate,
+      completedAtEndDate,
       sort,
       sortBy,
     } = data;
@@ -179,12 +224,14 @@ export const executionsRepository = (
     if (status && status.length > 0) {
       conditions.push(inArray(execution.status, status));
     }
-    if (startedAt) {
-      conditions.push(eq(execution.startedAt, startedAt));
-    }
-    if (completedAt) {
-      conditions.push(eq(execution.completedAt, completedAt));
-    }
+    conditions.push(
+      ...buildDateRangeConditions(
+        startedAtStartDate,
+        startedAtEndDate,
+        completedAtStartDate,
+        completedAtEndDate
+      )
+    );
 
     const whereClause = and(...conditions);
     const orderByColumn =

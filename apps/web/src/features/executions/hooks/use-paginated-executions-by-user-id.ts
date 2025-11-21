@@ -13,10 +13,16 @@ export const usePaginatedExecutionsByUserId = () => {
     sortBy,
     status,
     pipelineId,
-    ...restParams
+    startedAtStartDate,
+    startedAtEndDate,
+    completedAtStartDate,
+    completedAtEndDate,
+    page,
+    limit,
   } = params;
   const executionParams: Partial<ExecutionFindManyByUserIdPaginatedSchema> = {
-    ...restParams,
+    page,
+    limit,
   };
 
   // Only include sort and sortBy if they have values
@@ -37,6 +43,20 @@ export const usePaginatedExecutionsByUserId = () => {
   // Only include pipelineId if it has a value
   executionParams.pipelineId =
     pipelineId && pipelineId.length > 0 ? pipelineId : undefined;
+
+  // Include date strings - validation schema will transform them to Date objects
+  if (startedAtStartDate) {
+    executionParams.startedAtStartDate = startedAtStartDate;
+  }
+  if (startedAtEndDate) {
+    executionParams.startedAtEndDate = startedAtEndDate;
+  }
+  if (completedAtStartDate) {
+    executionParams.completedAtStartDate = completedAtStartDate;
+  }
+  if (completedAtEndDate) {
+    executionParams.completedAtEndDate = completedAtEndDate;
+  }
 
   return useQuery(
     executionQueries.listPaginatedByUserId(
