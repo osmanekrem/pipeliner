@@ -1,6 +1,8 @@
+import type { Realtime } from "@inngest/realtime";
 import type { Node } from "@osman-boru/db";
 import { db, executionsRepository } from "@osman-boru/db";
 import type { PipelineContext } from "@osman-boru/template";
+import type { NodeType } from "@osman-boru/validation";
 import { NonRetriableError } from "inngest";
 import {
   httpRequestChannel,
@@ -10,6 +12,39 @@ import {
 import { inngestClient } from "./client";
 import { getExecutor } from "./executor-registry";
 import { topologicalSort } from "./topological-sort";
+
+/**
+ * Get the appropriate channel for a node type
+ */
+function getChannelForNodeType(nodeType: NodeType) {
+  switch (nodeType) {
+    case "MANUAL_TRIGGER":
+    case "INITIAL":
+      return manualTriggerChannel;
+    case "HTTP_REQUEST":
+      return httpRequestChannel;
+    case "WEBHOOK_TRIGGER":
+      return webhookTriggerChannel;
+    default:
+      return manualTriggerChannel;
+  }
+}
+
+/**
+ * Reset all node statuses to "initial" at the start of execution
+ */
+async function resetNodeStatuses(nodes: Node[], publish: Realtime.PublishFn) {
+  const resetPromises = nodes.map((node) => {
+    const channel = getChannelForNodeType(node.type);
+    return publish(
+      channel().status({
+        nodeId: node.id,
+        status: "initial",
+      })
+    );
+  });
+  await Promise.all(resetPromises);
+}
 
 /**
  * Prepare context with execution order metadata
@@ -138,6 +173,13 @@ export const executePipeline = inngestClient.createFunction(
     if (!execution) {
       throw new NonRetriableError("Failed to create execution record");
     }
+
+    // Reset all node statuses to "initial" at the start of execution
+    // Reset all nodes in the pipeline, not just the ones in the current execution path
+    // This ensures that nodes shared between different triggers are also reset
+    await step.run("reset-node-statuses", async () => {
+      await resetNodeStatuses(pipeline.nodes, publish);
+    });
 
     const sortedNodes = await step.run("get-nodes", async () =>
       topologicalSort(pipeline.nodes, pipeline.edges, triggerNode)
