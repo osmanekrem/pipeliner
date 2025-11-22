@@ -1,4 +1,3 @@
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -6,18 +5,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-type FieldApi = {
-  name: string;
-  state: {
-    value: any;
-    meta: {
-      errors: Array<{ message?: string } | undefined>;
-    };
-  };
-  handleBlur: () => void;
-  handleChange: (value: any) => void;
-};
+import { FormField } from "./form-field";
+import type { FieldApi } from "./types";
 
 type SelectOption = {
   readonly value: string;
@@ -42,8 +31,12 @@ export function SelectField({
   description,
 }: SelectFieldProps) {
   return (
-    <Field className={className}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+    <FormField
+      className={className}
+      description={description}
+      field={field}
+      label={label}
+    >
       <Select
         name={field.name}
         onValueChange={(value) => field.handleChange(value)}
@@ -60,10 +53,6 @@ export function SelectField({
           ))}
         </SelectContent>
       </Select>
-      {description && (
-        <p className="mt-1 text-muted-foreground text-xs">{description}</p>
-      )}
-      <FieldError errors={field.state.meta.errors} />
-    </Field>
+    </FormField>
   );
 }

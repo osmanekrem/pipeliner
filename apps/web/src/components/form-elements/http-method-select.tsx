@@ -1,4 +1,3 @@
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -6,20 +5,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { FormField } from "./form-field";
+import type { FieldApi } from "./types";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
-
-type FieldApi = {
-  name: string;
-  state: {
-    value: HttpMethod;
-    meta: {
-      errors: Array<{ message?: string } | undefined>;
-    };
-  };
-  handleBlur: () => void;
-  handleChange: (value: HttpMethod) => void;
-};
 
 type HttpMethodSelectProps = {
   readonly field: FieldApi;
@@ -45,11 +34,15 @@ export function HttpMethodSelect({
   description,
 }: HttpMethodSelectProps) {
   return (
-    <Field className={className}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+    <FormField
+      className={className}
+      description={description}
+      field={field}
+      label={label}
+    >
       <Select
         name={field.name}
-        onValueChange={(value) => field.handleChange(value as HttpMethod)}
+        onValueChange={(value) => field.handleChange(value)}
         value={field.state.value}
       >
         <SelectTrigger>
@@ -63,10 +56,6 @@ export function HttpMethodSelect({
           ))}
         </SelectContent>
       </Select>
-      {description && (
-        <p className="mt-1 text-muted-foreground text-xs">{description}</p>
-      )}
-      <FieldError errors={field.state.meta.errors} />
-    </Field>
+    </FormField>
   );
 }

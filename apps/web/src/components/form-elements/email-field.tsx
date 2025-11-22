@@ -1,17 +1,6 @@
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-
-type FieldApi = {
-  name: string;
-  state: {
-    value: string;
-    meta: {
-      errors: Array<{ message?: string } | undefined>;
-    };
-  };
-  handleBlur: () => void;
-  handleChange: (value: string) => void;
-};
+import { FormField } from "./form-field";
+import type { FieldApi } from "./types";
 
 type EmailFieldProps = {
   readonly field: FieldApi;
@@ -29,8 +18,12 @@ export function EmailField({
   description,
 }: EmailFieldProps) {
   return (
-    <Field className={className}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+    <FormField
+      className={className}
+      description={description}
+      field={field}
+      label={label}
+    >
       <Input
         id={field.name}
         name={field.name}
@@ -40,10 +33,6 @@ export function EmailField({
         type="email"
         value={field.state.value ?? ""}
       />
-      {description && (
-        <p className="mt-1 text-muted-foreground text-xs">{description}</p>
-      )}
-      <FieldError errors={field.state.meta.errors} />
-    </Field>
+    </FormField>
   );
 }

@@ -1,17 +1,6 @@
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/textarea";
-
-type FieldApi = {
-  name: string;
-  state: {
-    value: string;
-    meta: {
-      errors: Array<{ message?: string } | undefined>;
-    };
-  };
-  handleBlur: () => void;
-  handleChange: (value: string) => void;
-};
+import { FormField } from "./form-field";
+import type { FieldApi } from "./types";
 
 type TextareaFieldProps = {
   readonly field: FieldApi;
@@ -29,10 +18,14 @@ export function TextareaField({
   className,
   rows,
   description,
-}: TextareaFieldProps<T>) {
+}: TextareaFieldProps) {
   return (
-    <Field className={className}>
-      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
+    <FormField
+      className={className}
+      description={description}
+      field={field}
+      label={label}
+    >
       <Textarea
         id={field.name}
         name={field.name}
@@ -42,11 +35,6 @@ export function TextareaField({
         rows={rows}
         value={field.state.value ?? ""}
       />
-      {description && (
-        <p className="mt-1 text-muted-foreground text-xs">{description}</p>
-      )}
-      <FieldError errors={field.state.meta.errors} />
-    </Field>
+    </FormField>
   );
 }
-
