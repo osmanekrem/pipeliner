@@ -1,39 +1,13 @@
-import type { ExecutionStatusSchema } from "@osman-boru/validation";
 import { differenceInSeconds, formatDistanceToNow } from "date-fns";
-import { CheckCircleIcon, Loader2Icon, XCircleIcon } from "lucide-react";
 import EntityItem from "@/components/entity-elements/entity-item";
 import type { Execution } from "@/features/executions/types";
 import { cn } from "@/lib/utils";
 import { useDeleteExecutionMutation } from "../../../lib/mutations";
+import { getStatusColor } from "../../../utils/get-status-color";
+import StatusIcon from "../status-icon";
 
 type ExecutionItemProps = {
   readonly data: Execution;
-};
-
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "success":
-      return "bg-green-500/10 text-green-500";
-    case "failed":
-      return "bg-red-500/10 text-red-500";
-    case "running":
-      return "bg-blue-500/10 text-blue-500";
-    default:
-      return "bg-gray-500/10 text-gray-500";
-  }
-};
-
-const getStatusIcon = (status: ExecutionStatusSchema) => {
-  switch (status) {
-    case "success":
-      return <CheckCircleIcon className="size-5" />;
-    case "failed":
-      return <XCircleIcon className="size-5" />;
-    case "running":
-      return <Loader2Icon className="size-5 animate-spin" />;
-    default:
-      return null;
-  }
 };
 
 export default function ExecutionItem({ data }: ExecutionItemProps) {
@@ -62,7 +36,7 @@ export default function ExecutionItem({ data }: ExecutionItemProps) {
             getStatusColor(data.status)
           )}
         >
-          {getStatusIcon(data.status)}
+          <StatusIcon status={data.status} />
         </div>
       }
       isRemoving={isDeleting}

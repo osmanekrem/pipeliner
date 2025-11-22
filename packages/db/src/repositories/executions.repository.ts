@@ -83,20 +83,37 @@ const buildDurationConditions = (
   return conditions;
 };
 
+export const executionSelect = {
+  id: execution.id,
+  pipelineId: execution.pipelineId,
+  inngestEventId: execution.inngestEventId,
+  startedAt: execution.startedAt,
+  completedAt: execution.completedAt,
+  status: execution.status,
+  error: execution.error,
+  pipelineName: pipeline.name,
+  errorStack: execution.errorStack,
+  result: execution.result,
+};
+
 export const executionsRepository = (
   drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
 ) => ({
   findById: async (data: ExecutionFindByIdSchema) => {
     const [result] = await drizzle
-      .select()
+      .select(executionSelect)
       .from(execution)
       .where(eq(execution.id, data.id))
+      .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
       .limit(1);
     return result;
   },
 
   findMany: async () =>
-    await drizzle.select().from(execution).orderBy(desc(execution.startedAt)),
+    await drizzle
+      .select(executionSelect)
+      .from(execution)
+      .orderBy(desc(execution.startedAt)),
 
   create: async (data: ExecutionCreateSchema) => {
     const [result] = await drizzle.insert(execution).values(data).returning();
@@ -134,24 +151,14 @@ export const executionsRepository = (
 
   findManyByPipelineId: async (data: ExecutionFindManyByPipelineIdSchema) =>
     await drizzle
-      .select()
+      .select(executionSelect)
       .from(execution)
       .where(eq(execution.pipelineId, data.pipelineId))
       .orderBy(desc(execution.startedAt)),
 
   findManyByUserId: async (userId: UserIdSchema) =>
     await drizzle
-      .select({
-        id: execution.id,
-        pipelineId: execution.pipelineId,
-        inngestEventId: execution.inngestEventId,
-        startedAt: execution.startedAt,
-        completedAt: execution.completedAt,
-        status: execution.status,
-        error: execution.error,
-        errorStack: execution.errorStack,
-        result: execution.result,
-      })
+      .select(executionSelect)
       .from(execution)
       .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
       .where(eq(pipeline.userId, userId))
@@ -190,18 +197,7 @@ export const executionsRepository = (
 
     const [result, [totalResult]] = await Promise.all([
       drizzle
-        .select({
-          id: execution.id,
-          pipelineId: execution.pipelineId,
-          inngestEventId: execution.inngestEventId,
-          startedAt: execution.startedAt,
-          completedAt: execution.completedAt,
-          status: execution.status,
-          error: execution.error,
-          errorStack: execution.errorStack,
-          result: execution.result,
-          pipelineName: pipeline.name,
-        })
+        .select(executionSelect)
         .from(execution)
         .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
         .where(whereClause)
@@ -270,18 +266,7 @@ export const executionsRepository = (
 
     const [result, [totalResult]] = await Promise.all([
       drizzle
-        .select({
-          id: execution.id,
-          pipelineId: execution.pipelineId,
-          inngestEventId: execution.inngestEventId,
-          startedAt: execution.startedAt,
-          completedAt: execution.completedAt,
-          status: execution.status,
-          error: execution.error,
-          errorStack: execution.errorStack,
-          result: execution.result,
-          pipelineName: pipeline.name,
-        })
+        .select(executionSelect)
         .from(execution)
         .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
         .where(whereClause)

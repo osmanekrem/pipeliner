@@ -18,7 +18,9 @@ import { Route as _protectedCredentialsRouteImport } from './routes/__protected/
 import { Route as _authRegisterRouteImport } from './routes/__auth/register'
 import { Route as _authLoginRouteImport } from './routes/__auth/login'
 import { Route as _protectedPipelinesIndexRouteImport } from './routes/__protected/pipelines/index'
+import { Route as _protectedExecutionsIndexRouteImport } from './routes/__protected/executions/index'
 import { Route as _protectedPipelinesIdRouteImport } from './routes/__protected/pipelines/$id'
+import { Route as _protectedExecutionsIdRouteImport } from './routes/__protected/executions/$id'
 
 const _protectedRoute = _protectedRouteImport.update({
   id: '/__protected',
@@ -64,29 +66,43 @@ const _protectedPipelinesIndexRoute =
     path: '/',
     getParentRoute: () => _protectedPipelinesRoute,
   } as any)
+const _protectedExecutionsIndexRoute =
+  _protectedExecutionsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => _protectedExecutionsRoute,
+  } as any)
 const _protectedPipelinesIdRoute = _protectedPipelinesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => _protectedPipelinesRoute,
+} as any)
+const _protectedExecutionsIdRoute = _protectedExecutionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => _protectedExecutionsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/login': typeof _authLoginRoute
   '/register': typeof _authRegisterRoute
   '/credentials': typeof _protectedCredentialsRoute
-  '/executions': typeof _protectedExecutionsRoute
+  '/executions': typeof _protectedExecutionsRouteWithChildren
   '/pipelines': typeof _protectedPipelinesRouteWithChildren
   '/': typeof _protectedIndexRoute
+  '/executions/$id': typeof _protectedExecutionsIdRoute
   '/pipelines/$id': typeof _protectedPipelinesIdRoute
+  '/executions/': typeof _protectedExecutionsIndexRoute
   '/pipelines/': typeof _protectedPipelinesIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof _authLoginRoute
   '/register': typeof _authRegisterRoute
   '/credentials': typeof _protectedCredentialsRoute
-  '/executions': typeof _protectedExecutionsRoute
   '/': typeof _protectedIndexRoute
+  '/executions/$id': typeof _protectedExecutionsIdRoute
   '/pipelines/$id': typeof _protectedPipelinesIdRoute
+  '/executions': typeof _protectedExecutionsIndexRoute
   '/pipelines': typeof _protectedPipelinesIndexRoute
 }
 export interface FileRoutesById {
@@ -96,10 +112,12 @@ export interface FileRoutesById {
   '/__auth/login': typeof _authLoginRoute
   '/__auth/register': typeof _authRegisterRoute
   '/__protected/credentials': typeof _protectedCredentialsRoute
-  '/__protected/executions': typeof _protectedExecutionsRoute
+  '/__protected/executions': typeof _protectedExecutionsRouteWithChildren
   '/__protected/pipelines': typeof _protectedPipelinesRouteWithChildren
   '/__protected/': typeof _protectedIndexRoute
+  '/__protected/executions/$id': typeof _protectedExecutionsIdRoute
   '/__protected/pipelines/$id': typeof _protectedPipelinesIdRoute
+  '/__protected/executions/': typeof _protectedExecutionsIndexRoute
   '/__protected/pipelines/': typeof _protectedPipelinesIndexRoute
 }
 export interface FileRouteTypes {
@@ -111,16 +129,19 @@ export interface FileRouteTypes {
     | '/executions'
     | '/pipelines'
     | '/'
+    | '/executions/$id'
     | '/pipelines/$id'
+    | '/executions/'
     | '/pipelines/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
     | '/register'
     | '/credentials'
-    | '/executions'
     | '/'
+    | '/executions/$id'
     | '/pipelines/$id'
+    | '/executions'
     | '/pipelines'
   id:
     | '__root__'
@@ -132,7 +153,9 @@ export interface FileRouteTypes {
     | '/__protected/executions'
     | '/__protected/pipelines'
     | '/__protected/'
+    | '/__protected/executions/$id'
     | '/__protected/pipelines/$id'
+    | '/__protected/executions/'
     | '/__protected/pipelines/'
   fileRoutesById: FileRoutesById
 }
@@ -206,12 +229,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof _protectedPipelinesIndexRouteImport
       parentRoute: typeof _protectedPipelinesRoute
     }
+    '/__protected/executions/': {
+      id: '/__protected/executions/'
+      path: '/'
+      fullPath: '/executions/'
+      preLoaderRoute: typeof _protectedExecutionsIndexRouteImport
+      parentRoute: typeof _protectedExecutionsRoute
+    }
     '/__protected/pipelines/$id': {
       id: '/__protected/pipelines/$id'
       path: '/$id'
       fullPath: '/pipelines/$id'
       preLoaderRoute: typeof _protectedPipelinesIdRouteImport
       parentRoute: typeof _protectedPipelinesRoute
+    }
+    '/__protected/executions/$id': {
+      id: '/__protected/executions/$id'
+      path: '/$id'
+      fullPath: '/executions/$id'
+      preLoaderRoute: typeof _protectedExecutionsIdRouteImport
+      parentRoute: typeof _protectedExecutionsRoute
     }
   }
 }
@@ -228,6 +265,19 @@ const _authRouteChildren: _authRouteChildren = {
 
 const _authRouteWithChildren = _authRoute._addFileChildren(_authRouteChildren)
 
+interface _protectedExecutionsRouteChildren {
+  _protectedExecutionsIdRoute: typeof _protectedExecutionsIdRoute
+  _protectedExecutionsIndexRoute: typeof _protectedExecutionsIndexRoute
+}
+
+const _protectedExecutionsRouteChildren: _protectedExecutionsRouteChildren = {
+  _protectedExecutionsIdRoute: _protectedExecutionsIdRoute,
+  _protectedExecutionsIndexRoute: _protectedExecutionsIndexRoute,
+}
+
+const _protectedExecutionsRouteWithChildren =
+  _protectedExecutionsRoute._addFileChildren(_protectedExecutionsRouteChildren)
+
 interface _protectedPipelinesRouteChildren {
   _protectedPipelinesIdRoute: typeof _protectedPipelinesIdRoute
   _protectedPipelinesIndexRoute: typeof _protectedPipelinesIndexRoute
@@ -243,14 +293,14 @@ const _protectedPipelinesRouteWithChildren =
 
 interface _protectedRouteChildren {
   _protectedCredentialsRoute: typeof _protectedCredentialsRoute
-  _protectedExecutionsRoute: typeof _protectedExecutionsRoute
+  _protectedExecutionsRoute: typeof _protectedExecutionsRouteWithChildren
   _protectedPipelinesRoute: typeof _protectedPipelinesRouteWithChildren
   _protectedIndexRoute: typeof _protectedIndexRoute
 }
 
 const _protectedRouteChildren: _protectedRouteChildren = {
   _protectedCredentialsRoute: _protectedCredentialsRoute,
-  _protectedExecutionsRoute: _protectedExecutionsRoute,
+  _protectedExecutionsRoute: _protectedExecutionsRouteWithChildren,
   _protectedPipelinesRoute: _protectedPipelinesRouteWithChildren,
   _protectedIndexRoute: _protectedIndexRoute,
 }
