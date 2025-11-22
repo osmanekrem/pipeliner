@@ -66,7 +66,7 @@ export function DateRangeFilter({
         <DropdownMenuTrigger asChild>
           <Button
             className={cn(
-              "h-9 w-full justify-between sm:w-[200px]",
+              "h-9 w-full justify-between",
               hasSelection && "border-primary"
             )}
             variant="outline"

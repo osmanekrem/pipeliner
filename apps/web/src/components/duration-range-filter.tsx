@@ -1,4 +1,4 @@
-import { ClockIcon, ChevronDownIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ClockIcon, XIcon } from "lucide-react";
 import React from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,17 +30,19 @@ export function DurationRangeFilter({
   className,
 }: DurationRangeFilterProps) {
   const [open, setOpen] = React.useState(false);
-  const hasSelection = (minDuration !== null && minDuration !== undefined) || (maxDuration !== null && maxDuration !== undefined);
+  const hasSelection =
+    (minDuration !== null && minDuration !== undefined) ||
+    (maxDuration !== null && maxDuration !== undefined);
 
   const handleMinDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const numValue = value ? parseInt(value, 10) : null;
+    const numValue = value ? Number.parseInt(value, 10) : null;
     onMinDurationChange(numValue && !isNaN(numValue) ? numValue : null);
   };
 
   const handleMaxDurationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    const numValue = value ? parseInt(value, 10) : null;
+    const numValue = value ? Number.parseInt(value, 10) : null;
     onMaxDurationChange(numValue && !isNaN(numValue) ? numValue : null);
   };
 
@@ -51,7 +53,12 @@ export function DurationRangeFilter({
   };
 
   const getDisplayText = () => {
-    if (minDuration !== null && minDuration !== undefined && maxDuration !== null && maxDuration !== undefined) {
+    if (
+      minDuration !== null &&
+      minDuration !== undefined &&
+      maxDuration !== null &&
+      maxDuration !== undefined
+    ) {
       return `${title} (${minDuration}s - ${maxDuration}s)`;
     }
     if (minDuration !== null && minDuration !== undefined) {
@@ -69,7 +76,7 @@ export function DurationRangeFilter({
         <DropdownMenuTrigger asChild>
           <Button
             className={cn(
-              "h-9 w-full justify-between sm:w-[200px]",
+              "h-9 w-full justify-between",
               hasSelection && "border-primary"
             )}
             variant="outline"
@@ -113,7 +120,11 @@ export function DurationRangeFilter({
                 <FieldLabel>Max Duration (seconds)</FieldLabel>
                 <Input
                   className="w-full"
-                  min={minDuration !== null && minDuration !== undefined ? minDuration : "0"}
+                  min={
+                    minDuration !== null && minDuration !== undefined
+                      ? minDuration
+                      : "0"
+                  }
                   onChange={handleMaxDurationChange}
                   placeholder="No limit"
                   type="number"
@@ -127,4 +138,3 @@ export function DurationRangeFilter({
     </div>
   );
 }
-

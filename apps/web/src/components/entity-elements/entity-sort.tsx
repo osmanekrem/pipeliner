@@ -49,7 +49,11 @@ export default function EntitySort({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          className={cn("gap-2", hasActiveSort && "bg-accent", className)}
+          className={cn(
+            "h-9 w-full justify-start gap-2",
+            hasActiveSort && "bg-accent",
+            className
+          )}
           size="default"
           variant="outline"
         >

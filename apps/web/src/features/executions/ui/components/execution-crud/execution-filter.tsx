@@ -7,7 +7,9 @@ import {
   type FacetedFilterOption,
 } from "@/components/faceted-filter";
 import { pipelineQueries } from "@/features/pipelines/lib/queries";
+import { cn } from "@/lib/utils";
 import { useExecutionSearchParams } from "../../../hooks/use-execution-params";
+import ExecutionSort from "./execution-sort";
 
 const STATUS_OPTIONS: FacetedFilterOption[] = [
   {
@@ -27,7 +29,7 @@ const STATUS_OPTIONS: FacetedFilterOption[] = [
   },
 ];
 
-export default function ExecutionFilter() {
+export default function ExecutionFilter({ className }: { className?: string }) {
   const [params, setParams] = useExecutionSearchParams();
   const { data: pipelinesData } = useQuery(pipelineQueries.listByUserId());
 
@@ -132,20 +134,29 @@ export default function ExecutionFilter() {
   const selectedPipeline = params.pipelineId ?? [];
 
   return (
-    <div className="flex flex-wrap gap-4">
+    <div
+      className={cn(
+        "grid w-full grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6",
+        className
+      )}
+    >
+      <ExecutionSort />
       <FacetedFilter
+        className="w-full"
         onSelectionChange={handleStatusChange}
         options={STATUS_OPTIONS}
         selectedValues={selectedStatus}
         title="Status"
       />
       <FacetedFilter
+        className="w-full"
         onSelectionChange={handlePipelineChange}
         options={pipelineOptions}
         selectedValues={selectedPipeline}
         title="Pipeline"
       />
       <DateRangeFilter
+        className="w-full"
         endDate={params.startedAtEndDate ?? null}
         onClear={handleClearStartedAt}
         onEndDateChange={handleStartedAtEndDateChange}
@@ -154,6 +165,7 @@ export default function ExecutionFilter() {
         title="Started At"
       />
       <DateRangeFilter
+        className="w-full"
         endDate={params.completedAtEndDate ?? null}
         onClear={handleClearCompletedAt}
         onEndDateChange={handleCompletedAtEndDateChange}
@@ -162,6 +174,7 @@ export default function ExecutionFilter() {
         title="Completed At"
       />
       <DurationRangeFilter
+        className="w-full"
         maxDuration={params.durationMax ?? null}
         minDuration={params.durationMin ?? null}
         onClear={handleClearDuration}
