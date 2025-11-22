@@ -1,7 +1,10 @@
 import type { Edge, Node } from "@xyflow/react";
 import type { ComponentProps } from "react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { AdvancedCodeMirror, type AdvancedCodeMirrorRef } from "@/components/codemirror/components/codemirror";
+import {
+  AdvancedCodeMirror,
+  type AdvancedCodeMirrorRef,
+} from "@/components/codemirror/components/codemirror";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
@@ -34,7 +37,8 @@ export default function ComputedInput({
   const shouldFocusRef = useRef(false);
   const cursorPositionRef = useRef<number | null>(null);
   const inputId = useId();
-  const { registerCodeMirror, unregisterCodeMirror, setActiveCodeMirror } = useCodeMirrorContext();
+  const { registerCodeMirror, unregisterCodeMirror, setActiveCodeMirror } =
+    useCodeMirrorContext();
 
   // Determine if value contains expressions to auto-switch to computed tab
   useEffect(() => {
@@ -96,18 +100,31 @@ export default function ComputedInput({
   }, [currentNodeId, nodes, edges]);
 
   // Build previousNodeContext from executionContext and available variables
+  // Preserve execution order metadata for $json to work correctly
   const previousNodeContext = useMemo(() => {
     if (!executionContext) {
       return;
     }
 
     const context: Record<string, unknown> = {};
+
+    // Add available variables
     for (const variable of availableVariables) {
       const contextValue = executionContext[variable.name];
       if (contextValue !== undefined) {
         context[variable.name] = contextValue;
       }
     }
+
+    // Preserve execution order metadata if it exists
+    if (Array.isArray(executionContext.__executionOrder)) {
+      context.__executionOrder = executionContext.__executionOrder;
+    }
+    if (typeof executionContext.__currentNodeVariableName === "string") {
+      context.__currentNodeVariableName =
+        executionContext.__currentNodeVariableName;
+    }
+
     return Object.keys(context).length > 0 ? context : undefined;
   }, [executionContext, availableVariables]);
 
@@ -145,14 +162,17 @@ export default function ComputedInput({
 
   return (
     <Tabs
-
       className={className}
       onValueChange={(val) => setActiveTab(val as "fixed" | "computed")}
       value={activeTab}
     >
       <TabsList size="sm">
-        <TabsTrigger size="sm" value="fixed">Fixed</TabsTrigger>
-        <TabsTrigger size="sm" value="computed">Computed</TabsTrigger>
+        <TabsTrigger size="sm" value="fixed">
+          Fixed
+        </TabsTrigger>
+        <TabsTrigger size="sm" value="computed">
+          Computed
+        </TabsTrigger>
       </TabsList>
       <TabsContent value="fixed">
         <Input
@@ -168,9 +188,9 @@ export default function ComputedInput({
           onMouseDown={() => setActiveCodeMirror(inputId)}
         >
           <AdvancedCodeMirror
-            ref={codeMirrorRef}
             context={previousNodeContext ?? {}}
             onChange={handleComputedChange}
+            ref={codeMirrorRef}
             value={value}
           />
         </div>

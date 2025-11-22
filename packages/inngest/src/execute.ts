@@ -1,5 +1,6 @@
 import type { Node } from "@osman-boru/db";
 import { db, executionsRepository } from "@osman-boru/db";
+import type { PipelineContext } from "@osman-boru/template";
 import { NonRetriableError } from "inngest";
 import {
   httpRequestChannel,
@@ -9,6 +10,69 @@ import {
 import { inngestClient } from "./client";
 import { getExecutor } from "./executor-registry";
 import { topologicalSort } from "./topological-sort";
+
+/**
+ * Prepare context with execution order metadata
+ */
+function prepareContextWithMetadata(
+  context: PipelineContext,
+  executionOrder: string[],
+  variableName?: string
+): PipelineContext {
+  return {
+    ...context,
+    __executionOrder: executionOrder,
+    ...(variableName ? { __currentNodeVariableName: variableName } : {}),
+  };
+}
+
+/**
+ * Process executor result and update execution order
+ */
+function processExecutorResult(
+  executorResult: PipelineContext,
+  previousContextKeys: Set<string>,
+  executionOrder: string[],
+  variableName?: string
+): { context: PipelineContext; executionOrder: string[] } {
+  const metadataKeys = new Set([
+    "__executionOrder",
+    "__currentNodeVariableName",
+    "$json",
+  ]);
+  const isNewKey = (key: string): boolean => {
+    if (previousContextKeys.has(key)) {
+      return false;
+    }
+    if (key.startsWith("__")) {
+      return false;
+    }
+    if (metadataKeys.has(key)) {
+      return false;
+    }
+    return true;
+  };
+  const newKeys = Object.keys(executorResult).filter(isNewKey);
+
+  const updatedExecutionOrder = [...executionOrder];
+
+  if (variableName && newKeys.includes(variableName)) {
+    updatedExecutionOrder.push(variableName);
+  } else if (newKeys.length > 0) {
+    const firstNewKey = newKeys[0];
+    if (firstNewKey) {
+      updatedExecutionOrder.push(firstNewKey);
+    }
+  }
+
+  const context = {
+    ...executorResult,
+    __executionOrder: updatedExecutionOrder,
+    ...(variableName ? { __currentNodeVariableName: variableName } : {}),
+  };
+
+  return { context, executionOrder: updatedExecutionOrder };
+}
 
 export const executePipeline = inngestClient.createFunction(
   {
@@ -80,17 +144,43 @@ export const executePipeline = inngestClient.createFunction(
     );
 
     let context = event.data.initialData || {};
+    // Initialize execution order tracking
+    const initialExecutionOrder = context.__executionOrder;
+    let executionOrder: string[] = Array.isArray(initialExecutionOrder)
+      ? (initialExecutionOrder as string[])
+      : [];
 
     for (const node of sortedNodes) {
       console.log("node", node);
-      const executor = getExecutor(node.type);
-      context = await executor({
-        data: node.data as Record<string, unknown>,
-        nodeId: node.id,
+
+      const nodeData = node.data as Record<string, unknown>;
+      const variableName = nodeData.variableName as string | undefined;
+      const contextWithMetadata = prepareContextWithMetadata(
         context,
+        executionOrder,
+        variableName
+      );
+
+      const executor = getExecutor(node.type);
+      const previousContextKeys = new Set(Object.keys(context));
+
+      const executorResult = await executor({
+        data: nodeData,
+        nodeId: node.id,
+        context: contextWithMetadata,
         step,
         publish,
       });
+
+      const result = processExecutorResult(
+        executorResult,
+        previousContextKeys,
+        executionOrder,
+        variableName
+      );
+      context = result.context;
+      executionOrder = result.executionOrder;
+
       console.log("context", context);
     }
 

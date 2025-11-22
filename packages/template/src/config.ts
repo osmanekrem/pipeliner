@@ -2,10 +2,33 @@ import Handlebars from "handlebars";
 import type { PipelineContext } from "./types";
 
 /**
- * Get the last key from context (excluding $json)
+ * Get the previous node's variable name from context using execution order
+ * Falls back to last key if execution order metadata is not available
  */
 function getLastContextKey(context: PipelineContext): string | null {
-  const keys = Object.keys(context).filter((key) => key !== "$json");
+  // Try to use execution order metadata if available
+  const executionOrder = context.__executionOrder;
+  const currentVariableName = context.__currentNodeVariableName;
+
+  if (Array.isArray(executionOrder) && executionOrder.length > 0) {
+    // If we have current node variable name, find the previous one in execution order
+    if (typeof currentVariableName === "string") {
+      const currentIndex = executionOrder.indexOf(currentVariableName);
+      if (currentIndex > 0) {
+        // Return the variable name that comes before current in execution order
+        return executionOrder[currentIndex - 1] ?? null;
+      }
+      // If current is first or not found, return the last item in execution order
+      return executionOrder.at(-1) ?? null;
+    }
+    // If no current node, return the last item in execution order
+    return executionOrder.at(-1) ?? null;
+  }
+
+  // Fallback to old behavior: get the last key (excluding metadata and $json)
+  const keys = Object.keys(context).filter(
+    (key) => key !== "$json" && !key.startsWith("__")
+  );
   if (keys.length === 0) {
     return null;
   }
