@@ -9,10 +9,11 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
-import { cn } from "@/lib/utils";
+import { cn, jsonStringifyReplacer } from "@/lib/utils";
 import { Route } from "@/routes/__protected/executions/$id";
 import { getStatusColor } from "../../utils/get-status-color";
 import StatusIcon from "../components/status-icon";
+
 export default function ExecutionDetail() {
   const { data } = Route.useLoaderData();
   return (
@@ -97,7 +98,7 @@ export default function ExecutionDetail() {
           </CardHeader>
           <CardContent>
             <pre className="whitespace-pre-wrap font-mono text-muted-foreground text-xs">
-              {JSON.stringify(data.result, null, 2)}
+              {JSON.stringify(data.result, jsonStringifyReplacer, 2)}
             </pre>
           </CardContent>
         </Card>

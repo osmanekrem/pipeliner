@@ -10,6 +10,7 @@ import {
   getFunctionCompletions,
   templateHelpersConfig,
 } from "@osman-boru/template";
+import { getPublicKeys } from "@/lib/utils";
 import type { EvaluationContext } from "../../types";
 
 // Regex patterns defined at top level for performance
@@ -152,7 +153,7 @@ function getPropertyCompletions(obj: unknown): Completion[] {
   }
 
   const completions: Completion[] = [];
-  const keys = Object.keys(obj as Record<string, unknown>);
+  const keys = getPublicKeys(obj as Record<string, unknown>);
 
   for (const key of keys) {
     const value = (obj as Record<string, unknown>)[key];
@@ -453,9 +454,7 @@ function getLastContextKey(context: EvaluationContext): string | null {
   }
 
   // Fallback to old behavior: get the last key (excluding metadata and $json)
-  const keys = Object.keys(context).filter(
-    (key) => key !== "$json" && !key.startsWith("__")
-  );
+  const keys = getPublicKeys(context).filter((key) => key !== "$json");
   if (keys.length === 0) {
     return null;
   }
@@ -500,16 +499,11 @@ function getMetadataCompletions(context: EvaluationContext): Completion[] {
 function getEarlierNodesCompletions(context: EvaluationContext): Completion[] {
   const completions: Completion[] = [];
 
-  // Get all keys from context
-  const allKeys = Object.keys(context);
+  // Get all keys from context, filter out $json and __ prefixed keys
+  const allKeys = getPublicKeys(context).filter((key) => key !== "$json");
 
-  // Filter out $json and process all other keys
+  // Process all other keys
   for (const key of allKeys) {
-    // Skip $json (handled in metadata section)
-    if (key === "$json") {
-      continue;
-    }
-
     // Use $('key') format for earlier nodes
     const displayKey = `$('${key}')`;
     const contextKey = key; // Use original key to access context

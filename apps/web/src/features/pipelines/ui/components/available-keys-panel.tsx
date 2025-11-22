@@ -2,7 +2,7 @@ import type { Edge, Node } from "@xyflow/react";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
-import { cn } from "@/lib/utils";
+import { cn, filterInternalKeys } from "@/lib/utils";
 import { useCodeMirrorContext } from "./editor/codemirror-context";
 
 type AvailableKeysPanelProps = {
@@ -133,7 +133,7 @@ function KeysTreeItem({
   }
 
   if (typeof value === "object") {
-    const entries = Object.entries(value);
+    const entries = filterInternalKeys(value as Record<string, unknown>);
     if (name) {
       const keyPath = getKeyPath();
       return (
