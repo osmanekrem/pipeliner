@@ -36,6 +36,7 @@ export default function ComputedInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const shouldFocusRef = useRef(false);
   const cursorPositionRef = useRef<number | null>(null);
+  const hasProcessedInitialValueRef = useRef(false);
   const inputId = useId();
   const { registerCodeMirror, unregisterCodeMirror, setActiveCodeMirror } =
     useCodeMirrorContext();
@@ -43,9 +44,15 @@ export default function ComputedInput({
   // Determine if value contains expressions to auto-switch to computed tab
   useEffect(() => {
     if (value?.includes("{{") && value.includes("}}")) {
-      shouldFocusRef.current = true;
+      // İlk mount'ta otomatik focus verme, sadece tab'ı değiştir
+      // Sonraki değişikliklerde (kullanıcı yazdığında) focus ver
+      if (hasProcessedInitialValueRef.current) {
+        shouldFocusRef.current = true;
+      }
       setActiveTab("computed");
     }
+    // İlk değer işlendikten sonra flag'i true yap
+    hasProcessedInitialValueRef.current = true;
   }, [value]);
 
   // Register/unregister CodeMirror in context
@@ -160,10 +167,19 @@ export default function ComputedInput({
     onChange?.(newValue);
   };
 
+  const handleTabChange = (val: string) => {
+    const newTab = val as "fixed" | "computed";
+    // Kullanıcı manuel olarak tab değiştirdiğinde focus ver
+    if (newTab === "computed" && activeTab !== "computed") {
+      shouldFocusRef.current = true;
+    }
+    setActiveTab(newTab);
+  };
+
   return (
     <Tabs
       className={className}
-      onValueChange={(val) => setActiveTab(val as "fixed" | "computed")}
+      onValueChange={handleTabChange}
       value={activeTab}
     >
       <TabsList size="sm">
