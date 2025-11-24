@@ -3,6 +3,7 @@ import type {
   ExecutionCreateSchema,
   ExecutionDeleteSchema,
   ExecutionFindByIdSchema,
+  ExecutionFindByInngestEventIdSchema,
   ExecutionFindManyByPipelineIdSchema,
   ExecutionFindManyByUserIdPaginatedSchema,
   ExecutionFindManyPaginateSchema,
@@ -104,6 +105,16 @@ export const executionsRepository = (
       .select(executionSelect)
       .from(execution)
       .where(eq(execution.id, data.id))
+      .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
+      .limit(1);
+    return result;
+  },
+
+  findByInngestEventId: async (data: ExecutionFindByInngestEventIdSchema) => {
+    const [result] = await drizzle
+      .select(executionSelect)
+      .from(execution)
+      .where(eq(execution.inngestEventId, data.inngestEventId))
       .innerJoin(pipeline, eq(execution.pipelineId, pipeline.id))
       .limit(1);
     return result;

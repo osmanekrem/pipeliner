@@ -51,6 +51,14 @@ export const executionFindByIdSchema = z.object({
 
 export type ExecutionFindByIdSchema = z.infer<typeof executionFindByIdSchema>;
 
+export const executionFindByInngestEventIdSchema = z.object({
+  inngestEventId: z.string(),
+});
+
+export type ExecutionFindByInngestEventIdSchema = z.infer<
+  typeof executionFindByInngestEventIdSchema
+>;
+
 export const executionFindManyByPipelineIdSchema = z.object({
   pipelineId: idSchema,
 });

@@ -1,5 +1,5 @@
 import { pipelineService } from "@osman-boru/api/services/pipeline.service";
-import { db, nodeRepository } from "@osman-boru/db";
+import { db, executionsRepository, nodeRepository } from "@osman-boru/db";
 import { inngestClient } from "@osman-boru/inngest";
 import type { WebhookTriggerNodeData } from "@osman-boru/validation";
 import { nodeTypeSchema } from "@osman-boru/validation";
@@ -75,7 +75,7 @@ export async function handleWebhook(c: Context) {
     const respondTime = nodeData.respondTime || "immediately";
 
     // Trigger the pipeline execution
-    const executionPromise = inngestClient.send({
+    const sendResult = await inngestClient.send({
       name: "pipelines/execute.pipeline",
       data: {
         pipeline,
@@ -86,11 +86,6 @@ export async function handleWebhook(c: Context) {
 
     // Handle response based on respondTime
     if (respondTime === "immediately") {
-      // Don't await, return immediately
-      executionPromise.catch((error) => {
-        console.error("Failed to trigger pipeline:", error);
-      });
-
       return c.json(
         {
           success: true,
@@ -99,17 +94,85 @@ export async function handleWebhook(c: Context) {
         200
       );
     }
-    // Wait for pipeline execution to complete
-    // Note: This is a simplified implementation. In a real scenario,
-    // you might want to wait for the actual pipeline completion
-    await executionPromise;
 
+    // Wait for pipeline execution to complete
+    // Get the event ID from the send result
+    const eventIds = sendResult.ids;
+    if (!eventIds || eventIds.length === 0) {
+      return c.json(
+        {
+          error: "Failed to trigger pipeline execution",
+          message: "No event ID returned from Inngest",
+        },
+        500
+      );
+    }
+
+    const inngestEventId = eventIds[0];
+
+    if (!inngestEventId) {
+      return c.json(
+        {
+          error: "Failed to trigger pipeline execution",
+          message: "No event ID returned from Inngest",
+        },
+        500
+      );
+    }
+
+    const executionRepo = executionsRepository(db);
+
+    // Poll for execution completion
+    const maxWaitTime = 5 * 60 * 1000; // 5 minutes max wait time
+    const pollInterval = 500; // Poll every 500ms
+    const startTime = Date.now();
+
+    while (Date.now() - startTime < maxWaitTime) {
+      const execution = await executionRepo.findByInngestEventId({
+        inngestEventId,
+      });
+
+      if (!execution) {
+        // Execution not created yet, wait a bit and retry
+        await new Promise((resolve) => setTimeout(resolve, pollInterval));
+        continue;
+      }
+
+      if (execution.status === "success") {
+        return c.json(
+          {
+            success: true,
+            message: "Webhook received and pipeline executed",
+            result: execution.result,
+          },
+          200
+        );
+      }
+
+      if (execution.status === "failed") {
+        return c.json(
+          {
+            success: false,
+            message: "Pipeline execution failed",
+            error: execution.error,
+            errorStack: execution.errorStack,
+          },
+          500
+        );
+      }
+
+      // Still running, wait and poll again
+      await new Promise((resolve) => setTimeout(resolve, pollInterval));
+    }
+
+    // Timeout reached
     return c.json(
       {
-        success: true,
-        message: "Webhook received and pipeline executed",
+        error: "Pipeline execution timeout",
+        message:
+          "Pipeline execution did not complete within the timeout period",
       },
-      200
+      504
     );
   } catch (error) {
     console.error("Webhook error:", error);
