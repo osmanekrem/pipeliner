@@ -20,7 +20,10 @@ export function AvailableVariables({
   className,
 }: AvailableVariablesProps) {
   // Merge variables from pipeline structure with execution context
-  const allVariables = new Map<string, { source: "pipeline" | "execution"; value?: unknown }>();
+  const allVariables = new Map<
+    string,
+    { source: "pipeline" | "execution"; value?: unknown }
+  >();
 
   // Add variables from pipeline structure
   for (const variable of variables) {
@@ -30,14 +33,14 @@ export function AvailableVariables({
   // Add variables from execution context (if available)
   if (executionContext) {
     for (const [key, value] of Object.entries(executionContext)) {
-      if (!allVariables.has(key)) {
-        allVariables.set(key, { source: "execution", value });
-      } else {
+      if (allVariables.has(key)) {
         // Update existing variable with execution context value
         const existing = allVariables.get(key);
         if (existing) {
           existing.value = value;
         }
+      } else {
+        allVariables.set(key, { source: "execution", value });
       }
     }
   }
@@ -53,27 +56,29 @@ export function AvailableVariables({
 
   return (
     <div className={cn("space-y-3", className)}>
-      <div className="text-muted-foreground text-xs font-medium">
+      <div className="font-medium text-muted-foreground text-xs">
         Available Variables
       </div>
-      
+
       {/* Show variable badges */}
       <div className="flex flex-wrap gap-2">
         {Array.from(allVariables.entries()).map(([name, info]) => (
           <div
+            className="inline-flex items-center gap-1.5 rounded-md border border-border bg-muted px-2 py-1 text-xs"
             key={name}
-            className="bg-muted border-border inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs"
           >
-            <code className="text-foreground font-mono font-medium">
+            <code className="font-medium font-mono text-foreground">
               {`{{${name}}}`}
             </code>
             {info.source === "execution" && info.value !== undefined && (
-              <span className="text-muted-foreground text-[10px]">
-                ({typeof info.value === "object" && info.value !== null
+              <span className="text-[10px] text-muted-foreground">
+                (
+                {typeof info.value === "object" && info.value !== null
                   ? Array.isArray(info.value)
                     ? `Array(${info.value.length})`
                     : `Object(${Object.keys(info.value).length})`
-                  : typeof info.value})
+                  : typeof info.value}
+                )
               </span>
             )}
           </div>
@@ -83,23 +88,23 @@ export function AvailableVariables({
       {/* Show tree structure for variables with execution context */}
       {executionContext && variablesWithContext.length > 0 && (
         <div className="space-y-2">
-          <div className="text-muted-foreground text-xs font-medium">
+          <div className="font-medium text-muted-foreground text-xs">
             Variable Structures
           </div>
           {variablesWithContext.map(([name]) => (
             <ContextTreeView
-              key={name}
               context={executionContext}
+              key={name}
               variableName={name}
             />
           ))}
         </div>
       )}
 
-      <div className="text-muted-foreground text-[10px]">
-        Use {"{{variableName}}"} for simple values or {"{{json variableName}}"} to stringify objects
+      <div className="text-[10px] text-muted-foreground">
+        Use {"{{variableName}}"} for simple values or {"{{json variableName}}"}{" "}
+        to stringify objects
       </div>
     </div>
   );
 }
-

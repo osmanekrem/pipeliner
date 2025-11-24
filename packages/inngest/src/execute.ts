@@ -193,8 +193,6 @@ export const executePipeline = inngestClient.createFunction(
       : [];
 
     for (const node of sortedNodes) {
-      console.log("node", node);
-
       const nodeData = node.data as Record<string, unknown>;
       const variableName = nodeData.variableName as string | undefined;
       const contextWithMetadata = prepareContextWithMetadata(
@@ -222,11 +220,7 @@ export const executePipeline = inngestClient.createFunction(
       );
       context = result.context;
       executionOrder = result.executionOrder;
-
-      console.log("context", context);
     }
-
-    console.log("finalcontext", context);
 
     await step.run("update-execution-success", async () => {
       await executionRepo.update({
