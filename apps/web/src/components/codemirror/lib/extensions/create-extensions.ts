@@ -1,7 +1,7 @@
 import { defaultKeymap } from "@codemirror/commands";
 import { javascriptLanguage } from "@codemirror/lang-javascript";
 import { EditorState } from "@codemirror/state";
-import { keymap, tooltips } from "@codemirror/view";
+import { EditorView, keymap, tooltips } from "@codemirror/view";
 import type { Extension } from "@uiw/react-codemirror";
 import type { EvaluationContext, ExpressionStatusMap } from "../../types";
 import { createAutocomplete } from "./autocomplete/index";
@@ -31,6 +31,9 @@ export function createExtensions({
   return [
     // Allow multiple selections
     EditorState.allowMultipleSelections.of(true),
+
+    // Enable line wrapping
+    EditorView.lineWrapping,
 
     // Basic keyboard commands
     keymap.of([...defaultKeymap]),
