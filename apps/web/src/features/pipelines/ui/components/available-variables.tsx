@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import { cn, isInternalKey } from "@/lib/utils";
 import { ContextTreeView } from "./context-tree";
 
 type AvailableVariable = {
@@ -31,8 +31,13 @@ export function AvailableVariables({
   }
 
   // Add variables from execution context (if available)
+  // Filter out internal keys (starting with __)
   if (executionContext) {
     for (const [key, value] of Object.entries(executionContext)) {
+      // Skip internal keys
+      if (isInternalKey(key)) {
+        continue;
+      }
       if (allVariables.has(key)) {
         // Update existing variable with execution context value
         const existing = allVariables.get(key);

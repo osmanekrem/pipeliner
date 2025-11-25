@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, filterInternalKeys } from "@/lib/utils";
 
 type ContextTreeProps = {
   value: unknown;
@@ -95,7 +95,7 @@ function ContextTreeItem({
   }
 
   if (typeof value === "object") {
-    const entries = Object.entries(value);
+    const entries = filterInternalKeys(value as Record<string, unknown>);
     return (
       <div>
         <div

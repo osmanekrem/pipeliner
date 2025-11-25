@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, jsonStringifyReplacer } from "@/lib/utils";
 import { ContextTreeView } from "./context-tree";
 
 type CurrentNodeOutputPanelProps = {
@@ -78,7 +78,7 @@ export function CurrentNodeOutputPanel({
           ) : (
             <div className="rounded border border-border bg-muted/30 p-4">
               <pre className="overflow-auto font-mono text-foreground text-xs">
-                {JSON.stringify(outputValue, null, 2)}
+                {JSON.stringify(outputValue, jsonStringifyReplacer, 2)}
               </pre>
             </div>
           )

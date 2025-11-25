@@ -5,6 +5,38 @@ import type { WebhookTriggerNodeData } from "@osman-boru/validation";
 import { nodeTypeSchema } from "@osman-boru/validation";
 import type { Context } from "hono";
 
+/**
+ * Check if a key is an internal property (starts with __)
+ */
+function isInternalKey(key: string): boolean {
+  return key.startsWith("__");
+}
+
+/**
+ * Recursively filter out properties that start with __
+ */
+function filterInternalProperties(value: unknown): unknown {
+  if (value === null || value === undefined) {
+    return value;
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(filterInternalProperties);
+  }
+
+  if (typeof value === "object") {
+    const filtered: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(value)) {
+      if (!isInternalKey(key)) {
+        filtered[key] = filterInternalProperties(val);
+      }
+    }
+    return filtered;
+  }
+
+  return value;
+}
+
 export async function handleWebhook(c: Context) {
   const path = c.req.param("path");
   const httpMethod = c.req.method;
@@ -143,7 +175,7 @@ export async function handleWebhook(c: Context) {
           {
             success: true,
             message: "Webhook received and pipeline executed",
-            result: execution.result,
+            result: filterInternalProperties(execution.result),
           },
           200
         );
