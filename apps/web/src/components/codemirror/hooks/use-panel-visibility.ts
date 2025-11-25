@@ -78,11 +78,20 @@ export function usePanelVisibility({
       const editorElement = editorRef.current?.editor;
       const panelElement = panelRef.current;
 
+      // Check if click is inside autocomplete tooltip
+      // Autocomplete tooltip can be in editor DOM or document.body
+      const autocompleteTooltip =
+        editorElement?.querySelector(".cm-tooltip-autocomplete") ||
+        document.body.querySelector(".cm-tooltip-autocomplete");
+      const isClickInAutocomplete =
+        autocompleteTooltip?.contains(target) ?? false;
+
       const isClickOutside =
         panelElement &&
         !panelElement.contains(target) &&
         editorElement &&
-        !editorElement.contains(target);
+        !editorElement.contains(target) &&
+        !isClickInAutocomplete;
 
       if (isClickOutside) {
         setIsPanelOpen(false);
@@ -103,4 +112,3 @@ export function usePanelVisibility({
     handleFocusChange,
   };
 }
-

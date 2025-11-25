@@ -4,7 +4,7 @@ import { EditorState } from "@codemirror/state";
 import { keymap, tooltips } from "@codemirror/view";
 import type { Extension } from "@uiw/react-codemirror";
 import type { EvaluationContext, ExpressionStatusMap } from "../../types";
-import { createAutocomplete } from "./autocomplete";
+import { createAutocomplete } from "./autocomplete/index";
 import { createDropHandlerExtension } from "./drop-handler";
 import { createEditorViewListenerExtension } from "./editor-view-listener";
 import { expressionHighlighter } from "./highlighter";

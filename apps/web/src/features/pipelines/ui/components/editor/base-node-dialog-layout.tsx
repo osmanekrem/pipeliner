@@ -1,3 +1,4 @@
+import type * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useReactFlow } from "@xyflow/react";
 import type { ReactNode } from "react";
 import {
@@ -38,10 +39,40 @@ export function BaseNodeDialogLayout({
   const variableName =
     (currentNode?.data as { variableName?: string })?.variableName ?? "";
 
+  // Prevent dialog from closing when clicking on autocomplete tooltip
+  const handlePointerDownOutside: React.ComponentProps<
+    typeof DialogPrimitive.Content
+  >["onPointerDownOutside"] = (event) => {
+    const target = event.detail.originalEvent.target as Node;
+    const autocompleteTooltip = document.body.querySelector(
+      ".cm-tooltip-autocomplete"
+    );
+    if (autocompleteTooltip?.contains(target)) {
+      event.preventDefault();
+    }
+  };
+
+  const handleInteractOutside: React.ComponentProps<
+    typeof DialogPrimitive.Content
+  >["onInteractOutside"] = (event) => {
+    const originalEvent = event.detail.originalEvent;
+    const target = originalEvent.target as Node;
+    const autocompleteTooltip = document.body.querySelector(
+      ".cm-tooltip-autocomplete"
+    );
+    if (autocompleteTooltip?.contains(target)) {
+      event.preventDefault();
+    }
+  };
+
   return (
     <CodeMirrorContextProvider>
       <Dialog onOpenChange={onOpenChange} open={open}>
-        <DialogContent className="flex h-full max-h-[600px] max-w-[600px] flex-col overflow-visible p-0">
+        <DialogContent
+          className="flex h-full max-h-[600px] max-w-[600px] flex-col overflow-visible p-0"
+          onInteractOutside={handleInteractOutside}
+          onPointerDownOutside={handlePointerDownOutside}
+        >
           <div className="relative flex h-full">
             {/* Left Panel - Available Keys (extends left, flexible width) */}
             <div className="absolute right-full mr-4 flex h-full max-h-[600px] min-w-[300px] max-w-[300px] flex-col rounded-lg border border-border bg-background p-4 shadow-lg">
