@@ -924,6 +924,8 @@ export function createAutocomplete(context: EvaluationContext) {
   return [
     autocompletion({
       activateOnTyping: true,
+      // Force the dropdown to render above the cursor so it never hides behind the preview panel
+      aboveCursor: true,
       override: [
         (ctx: CompletionContext): CompletionResult | null => {
           // Only provide autocomplete inside {{ }} expressions
