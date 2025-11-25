@@ -24,11 +24,11 @@ export function PreviewPanel({
   previewValue,
   panelRef,
 }: PreviewPanelProps) {
-  if (!isOpen || !position) {
+  if (!(isOpen && position)) {
     return null;
   }
 
-  const maxHeight = `calc(100vh - ${position.top}px - 16px)`;
+  const maxHeight = `calc(min(100vh - ${position.top}px - 16px, 320px))`;
 
   return createPortal(
     <div
@@ -45,7 +45,7 @@ export function PreviewPanel({
       }}
     >
       <div
-        className="flex flex-col space-y-3 overflow-y-scroll p-3"
+        className="flex flex-col space-y-3 p-3"
         onWheel={(e) => {
           e.stopPropagation();
         }}
@@ -55,15 +55,12 @@ export function PreviewPanel({
           userSelect: "text",
           WebkitUserSelect: "text",
           overscrollBehavior: "contain",
-          scrollbarWidth: "thin",
         }}
       >
         {/* Error Display */}
         {globalError && (
           <div className="flex min-h-0 flex-1 flex-col space-y-1">
-            <div className="font-semibold text-destructive text-xs">
-              Error:
-            </div>
+            <div className="font-semibold text-destructive text-xs">Error:</div>
             <div className="min-h-0 flex-1 overflow-y-auto font-mono text-destructive text-xs">
               {globalError}
             </div>
@@ -76,7 +73,13 @@ export function PreviewPanel({
             <div className="font-semibold text-muted-foreground text-xs">
               Preview:
             </div>
-            <div className="min-h-0 flex-1 overflow-y-auto font-mono text-muted-foreground text-xs">
+            <div
+              className="min-h-0 flex-1 overflow-y-auto font-mono text-muted-foreground text-xs"
+              style={{
+                overscrollBehavior: "contain",
+                scrollbarWidth: "thin",
+              }}
+            >
               {previewValue}
             </div>
           </div>
@@ -101,4 +104,3 @@ export function PreviewPanel({
     document.body
   );
 }
-

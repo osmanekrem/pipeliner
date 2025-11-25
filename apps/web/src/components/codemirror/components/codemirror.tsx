@@ -109,9 +109,6 @@ export function AdvancedCodeMirror({
           value={value}
         />
       </div>
-
-      <PreviewFooter globalError={globalError} previewValue={previewValue} />
-
       <PreviewPanel
         globalError={globalError}
         isOpen={isPanelOpen}
@@ -119,6 +116,7 @@ export function AdvancedCodeMirror({
         position={panelPosition}
         previewValue={previewValue}
       />
+      <PreviewFooter globalError={globalError} previewValue={previewValue} />
     </div>
   );
 }

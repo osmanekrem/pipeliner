@@ -75,6 +75,15 @@ export function usePanelPosition({
       resizeTimeout = requestAnimationFrame(updatePosition);
     };
 
+    // ResizeObserver to watch for editor size changes (e.g., when content changes)
+    let resizeObserver: ResizeObserver | undefined;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        updatePosition();
+      });
+      resizeObserver.observe(editorElement);
+    }
+
     window.addEventListener("scroll", handleScroll, true);
     window.addEventListener("resize", handleResize);
 
@@ -85,6 +94,9 @@ export function usePanelPosition({
       }
       if (resizeTimeout) {
         cancelAnimationFrame(resizeTimeout);
+      }
+      if (resizeObserver) {
+        resizeObserver.disconnect();
       }
       window.removeEventListener("scroll", handleScroll, true);
       window.removeEventListener("resize", handleResize);

@@ -13,13 +13,13 @@ import {
   getMetadataCompletions,
   getPropertyCompletions,
 } from "./completions";
+import { VALID_FOR_PATTERN } from "./constants";
 import { getCurrentObject } from "./navigation";
 import { completionInfoMap } from "./panel";
 import {
   calculateFromPosition,
   extractFullPath,
   extractObjectPath,
-  VALID_FOR_PATTERN,
 } from "./parsing";
 import { formatDocToHTML } from "./utils";
 
