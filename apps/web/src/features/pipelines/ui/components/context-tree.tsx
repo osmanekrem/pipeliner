@@ -52,10 +52,11 @@ function ContextTreeItem({
   if (Array.isArray(value)) {
     return (
       <div>
-        <div
+        <button
           className="flex cursor-pointer items-center gap-1 rounded py-0.5 text-xs hover:bg-muted/50"
           onClick={handleToggle}
           style={{ paddingLeft: `${indent}px` }}
+          type="button"
         >
           <ChevronRight
             className={cn(
@@ -67,7 +68,7 @@ function ContextTreeItem({
           <span className="text-[10px] text-muted-foreground">
             Array({value.length})
           </span>
-        </div>
+        </button>
         {isExpanded && (
           <div>
             {value.length === 0 ? (
@@ -98,10 +99,11 @@ function ContextTreeItem({
     const entries = filterInternalKeys(value as Record<string, unknown>);
     return (
       <div>
-        <div
+        <button
           className="flex cursor-pointer items-center gap-1 rounded py-0.5 text-xs hover:bg-muted/50"
           onClick={handleToggle}
           style={{ paddingLeft: `${indent}px` }}
+          type="button"
         >
           <ChevronRight
             className={cn(
@@ -113,7 +115,7 @@ function ContextTreeItem({
           <span className="text-[10px] text-muted-foreground">
             Object{entries.length > 0 ? ` (${entries.length})` : ""}
           </span>
-        </div>
+        </button>
         {isExpanded && (
           <div>
             {entries.length === 0 ? (
