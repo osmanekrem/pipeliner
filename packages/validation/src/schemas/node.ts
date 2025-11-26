@@ -9,6 +9,7 @@ export const nodeTypeSchema = z.enum([
   "MANUAL_TRIGGER",
   "HTTP_REQUEST",
   "WEBHOOK_TRIGGER",
+  "GEMINI",
 ]);
 
 export type NodeType = z.infer<typeof nodeTypeSchema>;

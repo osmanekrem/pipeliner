@@ -1,5 +1,6 @@
 import { nodeTypeSchema } from "@osman-boru/validation";
 import type { NodeTypes } from "@xyflow/react";
+import { GeminiNode } from "./nodes/execution-nodes/gemini/gemini-node";
 import { HttpRequestNode } from "./nodes/execution-nodes/http-request/http-request-node";
 import { InitialNode } from "./nodes/initial-node";
 import { ManualTriggerNode } from "./nodes/trigger-nodes/manual-trigger/manual-trigger-node";
@@ -10,6 +11,7 @@ export const nodeComponents = {
   [nodeTypeSchema.enum.MANUAL_TRIGGER]: ManualTriggerNode,
   [nodeTypeSchema.enum.HTTP_REQUEST]: HttpRequestNode,
   [nodeTypeSchema.enum.WEBHOOK_TRIGGER]: WebhookTriggerNode,
+  [nodeTypeSchema.enum.GEMINI]: GeminiNode,
 } as const satisfies NodeTypes;
 
 export type RegisteredNodeType = keyof typeof nodeComponents;

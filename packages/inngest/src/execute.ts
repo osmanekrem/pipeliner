@@ -10,7 +10,7 @@ import {
   webhookTriggerChannel,
 } from "./channels";
 import { inngestClient } from "./client";
-import { getExecutor } from "./executor-registry";
+import { getExecutor } from "./executors/executor-registry";
 import { topologicalSort } from "./topological-sort";
 
 /**

@@ -47,6 +47,12 @@ export const executionNodes: NodeTypeOption[] = [
     description: "Execute a HTTP request",
     icon: GlobeIcon,
   },
+  {
+    type: nodeTypeSchema.enum.GEMINI,
+    label: "Gemini",
+    description: "Execute a Gemini request",
+    icon: "/gemini.svg",
+  },
 ];
 
 type NodeSelectorProps = {

@@ -4,3 +4,5 @@ export const PAGINATION = {
   MIN_PAGE_SIZE: 1,
   MAX_PAGE_SIZE: 100,
 } as const;
+
+export const GEMINI_MODELS = ["gemini-2.5-flash"] as const;

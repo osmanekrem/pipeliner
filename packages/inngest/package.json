@@ -23,10 +23,12 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@ai-sdk/google": "^2.0.43",
     "@inngest/realtime": "^0.4.5",
     "@osman-boru/db": "workspace:*",
     "@osman-boru/template": "workspace:*",
     "@osman-boru/validation": "workspace:*",
+    "ai": "^5.0.102",
     "handlebars": "^4.7.8",
     "inngest": "^3.45.1",
     "ky": "^1.14.0",
