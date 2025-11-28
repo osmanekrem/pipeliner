@@ -10,6 +10,7 @@ export const geminiNodeDataSchema = z.object({
   systemPrompt: z.string(),
   userPrompt: z.string().min(1, "User prompt is required"),
   model: geminiModel,
+  credentialId: z.string().min(1, "Credential is required"),
 });
 
 export type GeminiNodeData = z.infer<typeof geminiNodeDataSchema>;

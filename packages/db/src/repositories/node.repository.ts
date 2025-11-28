@@ -8,10 +8,9 @@ import type {
   NodeUpdateSchema,
 } from "@osman-boru/validation";
 import { desc, eq } from "drizzle-orm";
+import type { DrizzleType } from "../types";
 
-export const nodeRepository = (
-  drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
-) => ({
+export const nodeRepository = (drizzle: DrizzleType = db) => ({
   findMany: async () =>
     await drizzle.select().from(node).orderBy(desc(node.updatedAt)),
 

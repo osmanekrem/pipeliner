@@ -1,5 +1,4 @@
-import { db } from "@osman-boru/db";
-import { edgeRepository } from "@osman-boru/db/repositories/edge.repository.";
+import { db, edgeRepository } from "@osman-boru/db";
 import type {
   EdgeCreateSchema,
   EdgeDeleteSchema,

@@ -36,6 +36,20 @@
       "when": 1764157775293,
       "tag": "0004_reflective_black_cat",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1764318791362,
+      "tag": "0005_glamorous_black_widow",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1764327865772,
+      "tag": "0006_bitter_vertigo",
+      "breakpoints": true
     }
   ]
 }

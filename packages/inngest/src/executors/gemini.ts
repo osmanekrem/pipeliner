@@ -1,4 +1,5 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { credentialRepository, db } from "@osman-boru/db";
 import { compileTemplate } from "@osman-boru/template";
 import type { GeminiNodeData } from "@osman-boru/validation";
 import { generateText } from "ai";
@@ -51,10 +52,40 @@ export const geminiExecutor: NodeExecutor<GeminiData> = async ({
     throw new NonRetriableError(errorMessage);
   }
 
+  if (!data.credentialId) {
+    const errorMessage = "Gemini: Credential is not configured";
+    await publish(
+      geminiChannel().status({
+        nodeId,
+        status: "error",
+        executionContext: context,
+        message: errorMessage,
+      })
+    );
+    throw new NonRetriableError(errorMessage);
+  }
+
+  const credential = await step.run("get-credential", async () => {
+    const credentialRepo = credentialRepository(db);
+    const result = await credentialRepo.findById({ id: data.credentialId });
+    return result?.value;
+  });
+
+  if (!credential) {
+    const errorMessage = "Gemini: Credential is not found";
+    await publish(
+      geminiChannel().status({
+        nodeId,
+        status: "error",
+        executionContext: context,
+        message: errorMessage,
+      })
+    );
+    throw new NonRetriableError(errorMessage);
+  }
+
   const systemPrompt = compileTemplate(data.systemPrompt, context);
   const userPrompt = compileTemplate(data.userPrompt, context);
-
-  const credential = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
 
   const google = createGoogleGenerativeAI({
     apiKey: credential,

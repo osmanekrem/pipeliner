@@ -1,10 +1,12 @@
 import {
+  credentialTypeSchema,
   GEMINI_MODELS,
   type GeminiModel,
   type GeminiNodeData,
   geminiNodeDataSchema,
 } from "@osman-boru/validation";
 import { useForm } from "@tanstack/react-form";
+import { useQuery } from "@tanstack/react-query";
 import { useReactFlow } from "@xyflow/react";
 import { useMemo } from "react";
 import ComputedInput from "@/components/computed-input";
@@ -12,6 +14,7 @@ import { FormSubmitButton } from "@/components/form-elements/form-submit-button"
 import { SelectField } from "@/components/form-elements/select-field";
 import { DialogFooter } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel, FieldSet } from "@/components/ui/field";
+import { credentialQueries } from "@/features/credentials/lib/queries";
 import { BaseNodeDialogLayout } from "@/features/pipelines/ui/components/editor/base-node-dialog-layout";
 import { useFormReset } from "@/hooks/use-form-reset";
 
@@ -33,11 +36,16 @@ export default function GeminiNodeDialog({
   executionContext,
 }: GeminiNodeDialogProps) {
   const { getNodes, getEdges } = useReactFlow();
+  const { data: credentials } = useQuery(
+    credentialQueries.listByType(credentialTypeSchema.enum.GEMINI)
+  );
   const form = useForm({
     defaultValues: {
       systemPrompt: defaultOptions.systemPrompt ?? "",
       userPrompt: defaultOptions.userPrompt ?? "",
       model: defaultOptions.model ?? GEMINI_MODELS[0],
+      credentialId:
+        defaultOptions.credentialId ?? credentials?.data?.[0]?.id ?? "",
     },
     onSubmit: ({ value }) => {
       onSubmit(value);
@@ -53,11 +61,15 @@ export default function GeminiNodeDialog({
       systemPrompt: defaultOptions.systemPrompt ?? "",
       userPrompt: defaultOptions.userPrompt ?? "",
       model: defaultOptions.model ?? GEMINI_MODELS[0],
+      credentialId:
+        defaultOptions.credentialId ?? credentials?.data?.[0]?.id ?? "",
     }),
     [
       defaultOptions.systemPrompt,
       defaultOptions.userPrompt,
       defaultOptions.model,
+      defaultOptions.credentialId,
+      credentials?.data?.[0]?.id,
     ]
   );
 
@@ -94,6 +106,20 @@ export default function GeminiNodeDialog({
                     label: model,
                     value: model,
                   }))}
+                />
+              )}
+            </form.Field>
+            <form.Field name="credentialId">
+              {(field) => (
+                <SelectField
+                  field={field}
+                  label="Credential"
+                  options={
+                    credentials?.data?.map((credential) => ({
+                      label: credential.name,
+                      value: credential.id,
+                    })) ?? []
+                  }
                 />
               )}
             </form.Field>

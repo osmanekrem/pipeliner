@@ -1,0 +1,2 @@
+ALTER TABLE "node" ADD COLUMN "credential_id" text;--> statement-breakpoint
+ALTER TABLE "node" ADD CONSTRAINT "node_credential_id_credential_id_fk" FOREIGN KEY ("credential_id") REFERENCES "public"."credential"("id") ON DELETE set null ON UPDATE no action;

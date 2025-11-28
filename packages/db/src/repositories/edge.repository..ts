@@ -7,10 +7,9 @@ import type {
   EdgeUpdateSchema,
 } from "@osman-boru/validation";
 import { desc, eq } from "drizzle-orm";
+import type { DrizzleType } from "../types";
 
-export const edgeRepository = (
-  drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
-) => ({
+export const edgeRepository = (drizzle: DrizzleType = db) => ({
   findMany: async () =>
     await drizzle.select().from(edge).orderBy(desc(edge.updatedAt)),
 

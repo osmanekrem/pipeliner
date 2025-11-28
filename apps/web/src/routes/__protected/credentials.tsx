@@ -1,9 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet } from "@tanstack/react-router";
+import ErrorComponent from "@/components/error";
 
 export const Route = createFileRoute("/__protected/credentials")({
-  component: RouteComponent,
+  component: Outlet,
+  loader: () => ({ crumb: "Credentials" }),
+  errorComponent: ({ error }) => <ErrorComponent message={error.message} />,
 });
-
-function RouteComponent() {
-  return <div>Hello "/__protected/credentials"!</div>;
-}

@@ -1,6 +1,7 @@
 import { relations } from "drizzle-orm";
 import { jsonb, pgEnum, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { user } from "./auth";
+import { credential } from "./credential";
 
 export const pipeline = pgTable("pipeline", {
   id: text("id")
@@ -45,6 +46,9 @@ export const node = pgTable("node", {
   updatedAt: timestamp("updated_at")
     .notNull()
     .$onUpdateFn(() => new Date()),
+  credentialId: text("credential_id").references(() => credential.id, {
+    onDelete: "set null",
+  }),
 });
 
 export const edge = pgTable("edge", {

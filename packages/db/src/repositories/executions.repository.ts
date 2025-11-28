@@ -13,6 +13,7 @@ import type {
 } from "@osman-boru/validation";
 import type { SQL } from "drizzle-orm";
 import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import type { DrizzleType } from "../types";
 
 const getEndOfDayIfNeeded = (date: Date): Date => {
   // If time is 00:00:00.000, treat it as "end of day" for that date
@@ -97,9 +98,7 @@ export const executionSelect = {
   result: execution.result,
 };
 
-export const executionsRepository = (
-  drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
-) => ({
+export const executionsRepository = (drizzle: DrizzleType = db) => ({
   findById: async (data: ExecutionFindByIdSchema) => {
     const [result] = await drizzle
       .select(executionSelect)

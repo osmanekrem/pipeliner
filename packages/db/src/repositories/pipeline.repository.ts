@@ -11,10 +11,9 @@ import type {
   UserIdSchema,
 } from "@osman-boru/validation";
 import { and, count, desc, eq, ilike } from "drizzle-orm";
+import type { DrizzleType } from "../types";
 
-export const pipelineRepository = (
-  drizzle: typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0] = db
-) => ({
+export const pipelineRepository = (drizzle: DrizzleType = db) => ({
   findMany: async () =>
     await drizzle.select().from(pipeline).orderBy(desc(pipeline.updatedAt)),
 
