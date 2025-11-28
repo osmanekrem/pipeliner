@@ -46,7 +46,6 @@ export function useNodeStatus({
       })[0];
 
     if (latestMessage?.kind === "data") {
-      console.log("latestMessage", latestMessage);
       const newStatus = latestMessage.data.status;
       setStatus(newStatus);
 

@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { cn, jsonStringifyReplacer } from "@/lib/utils";
 import { Route } from "@/routes/__protected/executions/$id";
@@ -17,7 +18,7 @@ import StatusIcon from "../components/status-icon";
 export default function ExecutionDetail() {
   const { data } = Route.useLoaderData();
   return (
-    <div className="flex flex-col gap-4 p-4 md:px-10 md:py-6">
+    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4 md:px-10 md:py-6">
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
@@ -97,7 +98,11 @@ export default function ExecutionDetail() {
             <CardTitle>Result</CardTitle>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap font-mono text-muted-foreground text-xs">
+            <pre className="relative whitespace-pre-wrap rounded-md border bg-muted/30 p-4 font-mono text-muted-foreground text-xs">
+              <CopyButton
+                className="absolute top-2 right-2"
+                text={JSON.stringify(data.result, jsonStringifyReplacer, 2)}
+              />
               {JSON.stringify(data.result, jsonStringifyReplacer, 2)}
             </pre>
           </CardContent>

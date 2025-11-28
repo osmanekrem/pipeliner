@@ -29,7 +29,7 @@ function RouteComponent() {
   return (
     <SidebarProvider className="w-full">
       <AppSidebar />
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="flex min-w-0 flex-col">
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-4">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
@@ -41,7 +41,7 @@ function RouteComponent() {
             <ModeToggle />
           </div>
         </header>
-        <div className="flex flex-1 flex-col">
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Outlet />
         </div>
       </SidebarInset>
