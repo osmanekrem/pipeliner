@@ -2,6 +2,7 @@ import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
 import type { NodeExecutor } from "../types";
 import { geminiExecutor } from "./gemini";
 import { httpRequestExecutor } from "./http-request";
+import { javascriptExecutor } from "./javascript";
 import { manualTriggerExecutor } from "./manual-trigger";
 import { webhookTriggerExecutor } from "./webhook-trigger";
 
@@ -11,6 +12,7 @@ export const executorRegistry = {
   [nodeTypeSchema.enum.HTTP_REQUEST]: httpRequestExecutor,
   [nodeTypeSchema.enum.WEBHOOK_TRIGGER]: webhookTriggerExecutor,
   [nodeTypeSchema.enum.GEMINI]: geminiExecutor,
+  [nodeTypeSchema.enum.JAVASCRIPT]: javascriptExecutor,
 } as Record<NodeType, NodeExecutor>;
 
 export const getExecutor = (nodeType: NodeType): NodeExecutor => {

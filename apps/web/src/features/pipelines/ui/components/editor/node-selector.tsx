@@ -1,7 +1,12 @@
 import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
 import { createId } from "@paralleldrive/cuid2";
 import { useReactFlow } from "@xyflow/react";
-import { GlobeIcon, MousePointerIcon, WebhookIcon } from "lucide-react";
+import {
+  CodeIcon,
+  GlobeIcon,
+  MousePointerIcon,
+  WebhookIcon,
+} from "lucide-react";
 import { useCallback } from "react";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -52,6 +57,12 @@ export const executionNodes: NodeTypeOption[] = [
     label: "Gemini",
     description: "Execute a Gemini request",
     icon: "/gemini.svg",
+  },
+  {
+    type: nodeTypeSchema.enum.JAVASCRIPT,
+    label: "JavaScript",
+    description: "Execute JavaScript code",
+    icon: CodeIcon,
   },
 ];
 

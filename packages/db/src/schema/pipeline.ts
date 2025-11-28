@@ -26,6 +26,7 @@ export const nodeType = pgEnum("node_type", [
   "HTTP_REQUEST",
   "WEBHOOK_TRIGGER",
   "GEMINI",
+  "JAVASCRIPT",
 ]);
 
 export const node = pgTable("node", {

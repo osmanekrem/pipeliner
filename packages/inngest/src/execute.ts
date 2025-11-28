@@ -6,6 +6,7 @@ import type { NodeType } from "@osman-boru/validation";
 import { NonRetriableError } from "inngest";
 import {
   httpRequestChannel,
+  javascriptChannel,
   manualTriggerChannel,
   webhookTriggerChannel,
 } from "./channels";
@@ -25,6 +26,10 @@ function getChannelForNodeType(nodeType: NodeType) {
       return httpRequestChannel;
     case "WEBHOOK_TRIGGER":
       return webhookTriggerChannel;
+    case "GEMINI":
+      return manualTriggerChannel; // gemini uses its own channel but handled in executor
+    case "JAVASCRIPT":
+      return javascriptChannel;
     default:
       return manualTriggerChannel;
   }
@@ -132,7 +137,12 @@ export const executePipeline = inngestClient.createFunction(
   },
   {
     event: "pipelines/execute.pipeline",
-    channels: [httpRequestChannel, manualTriggerChannel, webhookTriggerChannel],
+    channels: [
+      httpRequestChannel,
+      javascriptChannel,
+      manualTriggerChannel,
+      webhookTriggerChannel,
+    ],
   },
 
   async ({ event, step, publish }) => {
