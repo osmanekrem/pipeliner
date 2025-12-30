@@ -1,22 +1,42 @@
 import { PlusIcon } from "lucide-react";
 import { memo, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { NodeSelector } from "./node-selector";
+import { type NodeInsertContext, NodeSelector } from "./node-selector";
 
-export const AddNodeButton = memo(() => {
-  const [open, setOpen] = useState(false);
-  return (
-    <NodeSelector onOpenChange={setOpen} open={open}>
-      <Button
-        className="bg-background"
-        onClick={() => setOpen(true)}
-        size="icon"
-        variant="outline"
+type AddNodeButtonProps = {
+  insertContext?: NodeInsertContext;
+  size?: "default" | "sm" | "lg" | "icon";
+  variant?: "outline" | "ghost" | "default";
+  className?: string;
+  iconClass?: string;
+};
+
+export const AddNodeButton = memo(
+  ({
+    insertContext,
+    size = "icon",
+    iconClass = "size-2.5",
+    variant = "outline",
+    className = "bg-background",
+  }: AddNodeButtonProps) => {
+    const [open, setOpen] = useState(false);
+    return (
+      <NodeSelector
+        insertContext={insertContext}
+        onOpenChange={setOpen}
+        open={open}
       >
-        <PlusIcon className="size-4" />
-      </Button>
-    </NodeSelector>
-  );
-});
+        <Button
+          className={className}
+          onClick={() => setOpen(true)}
+          size={size}
+          variant={variant}
+        >
+          <PlusIcon className={iconClass} />
+        </Button>
+      </NodeSelector>
+    );
+  }
+);
 
 AddNodeButton.displayName = "AddNodeButton";

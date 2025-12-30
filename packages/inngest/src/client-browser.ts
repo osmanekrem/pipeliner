@@ -4,4 +4,3 @@ import { Inngest } from "inngest";
 export const inngestClientBrowser = new Inngest({
   id: "osman-boru",
 });
-

@@ -1,6 +1,6 @@
 import { type NodeType, nodeTypeSchema } from "@osman-boru/validation";
 import { createId } from "@paralleldrive/cuid2";
-import { useReactFlow } from "@xyflow/react";
+import { type Edge, useReactFlow, type XYPosition } from "@xyflow/react";
 import {
   CodeIcon,
   GlobeIcon,
@@ -22,6 +22,52 @@ import {
   normalizeNodes,
 } from "@/features/pipelines/lib/utils/node-management";
 import { generateDefaultVariableName } from "@/features/pipelines/lib/utils/node-variable-name";
+
+export type NodeInsertContext = {
+  position: XYPosition;
+  sourceNodeId?: string;
+  sourceHandleId?: string;
+  targetNodeId?: string;
+  targetHandleId?: string;
+  edgeId?: string;
+};
+
+/**
+ * Edge'in ortasına yeni node eklerken edge bağlantılarını günceller
+ */
+function handleEdgeInsert(
+  edges: Edge[],
+  edgeId: string,
+  newNodeId: string
+): Edge[] {
+  const oldEdge = edges.find((e) => e.id === edgeId);
+  if (!oldEdge) {
+    return edges;
+  }
+
+  // Mevcut edge'i kaldır ve iki yeni edge ekle
+  const filteredEdges = edges.filter((e) => e.id !== edgeId);
+
+  return [
+    ...filteredEdges,
+    // Source -> Yeni Node
+    {
+      id: `${oldEdge.source}-${newNodeId}`,
+      source: oldEdge.source,
+      sourceHandle: oldEdge.sourceHandle,
+      target: newNodeId,
+      targetHandle: "target-1",
+    },
+    // Yeni Node -> Target
+    {
+      id: `${newNodeId}-${oldEdge.target}`,
+      source: newNodeId,
+      sourceHandle: "source-1",
+      target: oldEdge.target,
+      targetHandle: oldEdge.targetHandle,
+    },
+  ];
+}
 
 export type NodeTypeOption = {
   type: NodeType;
@@ -70,14 +116,16 @@ type NodeSelectorProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
+  insertContext?: NodeInsertContext;
 };
 
 export function NodeSelector({
   open,
   onOpenChange,
   children,
+  insertContext,
 }: NodeSelectorProps) {
-  const { setNodes, screenToFlowPosition } = useReactFlow();
+  const { setNodes, setEdges, screenToFlowPosition } = useReactFlow();
 
   const handleNodeSelect = useCallback(
     (node: NodeTypeOption) => {
@@ -86,22 +134,29 @@ export function NodeSelector({
         return;
       }
 
+      const newNodeId = createId();
+
       setNodes((nodes) => {
         // Initial node'u bul
         const initialNode = nodes.find(
           (n) => n.type === nodeTypeSchema.enum.INITIAL
         );
 
-        // Eğer initial node varsa, onun pozisyonunu kullan
-        // Yoksa ekranın ortasına rastgele bir pozisyon ver
-        const position = initialNode
-          ? initialNode.position
-          : screenToFlowPosition({
-              x: window.innerWidth / 2 + 200 * (Math.random() - 0.5),
-              y: window.innerHeight / 2 + 200 * (Math.random() - 0.5),
-            });
+        // Pozisyonu belirle
+        const getPosition = () => {
+          if (insertContext?.position) {
+            return insertContext.position;
+          }
+          if (initialNode) {
+            return initialNode.position;
+          }
+          return screenToFlowPosition({
+            x: window.innerWidth / 2 + 200 * (Math.random() - 0.5),
+            y: window.innerHeight / 2 + 200 * (Math.random() - 0.5),
+          });
+        };
 
-        const newNodeId = createId();
+        const position = getPosition();
 
         // Generate default variable name based on node label
         const defaultVariableName = generateDefaultVariableName(
@@ -125,9 +180,35 @@ export function NodeSelector({
         return normalizeNodes([...nodes, newNode]);
       });
 
+      // Edge bağlantılarını güncelle
+      if (insertContext) {
+        setEdges((edges) => {
+          // Eğer edge'in ortasına eklendiyse, mevcut edge'i kaldır ve iki yeni edge ekle
+          if (insertContext.edgeId) {
+            return handleEdgeInsert(edges, insertContext.edgeId, newNodeId);
+          }
+
+          // Source handle'dan eklendiyse, sadece source -> yeni node edge'i ekle
+          if (insertContext.sourceNodeId) {
+            return [
+              ...edges,
+              {
+                id: `${insertContext.sourceNodeId}-${newNodeId}`,
+                source: insertContext.sourceNodeId,
+                sourceHandle: insertContext.sourceHandleId ?? "source-1",
+                target: newNodeId,
+                targetHandle: "target-1",
+              },
+            ];
+          }
+
+          return edges;
+        });
+      }
+
       onOpenChange(false);
     },
-    [setNodes, screenToFlowPosition, onOpenChange]
+    [setNodes, setEdges, screenToFlowPosition, onOpenChange, insertContext]
   );
 
   return (

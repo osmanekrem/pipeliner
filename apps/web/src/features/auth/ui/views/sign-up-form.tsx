@@ -75,7 +75,7 @@ export default function SignUpForm() {
             {(field) => <PasswordField field={field} />}
           </form.Field>
 
-          <FormSubmitButton form={form} label="Sign Up" className="w-full" />
+          <FormSubmitButton className="w-full" form={form} label="Sign Up" />
         </FieldSet>
       </form>
 

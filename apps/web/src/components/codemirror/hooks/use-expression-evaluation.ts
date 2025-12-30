@@ -88,10 +88,7 @@ function evaluateExpressions(
 /**
  * Build preview value by replacing expressions with evaluated values
  */
-function buildPreviewValue(
-  text: string,
-  replacements: Replacement[]
-): string {
+function buildPreviewValue(text: string, replacements: Replacement[]): string {
   if (replacements.length === 0) {
     return text;
   }
@@ -104,9 +101,7 @@ function buildPreviewValue(
   let finalPreview = text;
   for (const { index, length, value } of sortedReplacements) {
     finalPreview =
-      finalPreview.slice(0, index) +
-      value +
-      finalPreview.slice(index + length);
+      finalPreview.slice(0, index) + value + finalPreview.slice(index + length);
   }
 
   return finalPreview;
@@ -127,8 +122,11 @@ export function useExpressionEvaluation(
   const handleEvaluate = useCallback(
     (text: string) => {
       const matches = extractExpressions(text);
-      const { statusMap, globalError: error, replacements } =
-        evaluateExpressions(matches, context);
+      const {
+        statusMap,
+        globalError: error,
+        replacements,
+      } = evaluateExpressions(matches, context);
       const preview = error ? "" : buildPreviewValue(text, replacements);
 
       setGlobalError(error);
@@ -148,4 +146,3 @@ export function useExpressionEvaluation(
     expressionStatusMap,
   };
 }
-

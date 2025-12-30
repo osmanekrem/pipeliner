@@ -8,7 +8,7 @@ import { useEffect } from "react";
 export function useFormReset<T>(
   form: FormApi<T, any>,
   defaultValues: T,
-  shouldReset: boolean = true
+  shouldReset = true
 ) {
   useEffect(() => {
     if (shouldReset) {
@@ -16,4 +16,3 @@ export function useFormReset<T>(
     }
   }, [form, defaultValues, shouldReset]);
 }
-

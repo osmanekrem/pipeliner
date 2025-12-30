@@ -6,7 +6,10 @@ type PreviewFooterProps = {
 /**
  * Footer component that displays error or preview below the editor
  */
-export function PreviewFooter({ globalError, previewValue }: PreviewFooterProps) {
+export function PreviewFooter({
+  globalError,
+  previewValue,
+}: PreviewFooterProps) {
   if (globalError) {
     return (
       <div className="mt-1.5 line-clamp-1 w-full font-mono text-destructive text-xs">
@@ -21,4 +24,3 @@ export function PreviewFooter({ globalError, previewValue }: PreviewFooterProps)
     </div>
   );
 }
-

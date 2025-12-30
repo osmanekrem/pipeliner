@@ -1,6 +1,6 @@
+import type { NodeStatus } from "@osman-boru/inngest";
 import { LoaderCircle } from "lucide-react";
 import type { ReactNode } from "react";
-import type { NodeStatus } from "@osman-boru/inngest";
 
 import { cn } from "@/lib/utils";
 
@@ -79,7 +79,7 @@ const StatusBorder = ({
   <>
     <div
       className={cn(
-        "-top-px -left-px absolute h-[calc(100%+2px)] w-[calc(100%+2px)] rounded-[9px] border-2",
+        "-top-px -left-px absolute h-[calc(100%+2px)] w-[calc(100%+2px)] rounded-md border-2",
         className
       )}
     />

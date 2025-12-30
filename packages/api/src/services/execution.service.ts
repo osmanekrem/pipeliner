@@ -33,4 +33,3 @@ export const executionService = (
     ) => repository.findManyByUserIdPaginated(data, userId),
   };
 };
-

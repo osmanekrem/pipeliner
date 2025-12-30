@@ -300,4 +300,3 @@ function getArrayItemKey(item: unknown, basePath: string) {
 
   return `${basePath}.unknown`;
 }
-

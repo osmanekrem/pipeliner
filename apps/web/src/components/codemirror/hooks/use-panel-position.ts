@@ -24,7 +24,7 @@ export function usePanelPosition({
 
   useEffect(() => {
     const editorElement = editorRef.current?.editor;
-    if (!isVisible || !editorElement) {
+    if (!(isVisible && editorElement)) {
       setPanelPosition(null);
       return;
     }
@@ -105,4 +105,3 @@ export function usePanelPosition({
 
   return panelPosition;
 }
-

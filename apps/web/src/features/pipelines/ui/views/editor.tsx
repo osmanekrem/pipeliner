@@ -29,6 +29,7 @@ import {
   shouldCreateInitialNode,
 } from "../../lib/utils/node-management";
 import { AddNodeButton } from "../components/editor/add-node-button";
+import { edgeComponents } from "../components/editor/edge-types";
 import ExecutePipelineButton from "../components/editor/execute-pipeline-button";
 import { nodeComponents } from "../components/editor/node-types";
 
@@ -90,32 +91,29 @@ export default function PipelineEditor() {
       setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
     []
   );
-  const onConnect = useCallback(
-    (params: Connection) => {
-      if (!params.source || !params.target) return;
+  const onConnect = useCallback((params: Connection) => {
+    if (!(params.source && params.target)) return;
 
-      setEdges((edgesSnapshot) => {
-        // Aynı source handle'dan çıkan mevcut bağlantıyı bul
-        const existingEdgeIndex = edgesSnapshot.findIndex(
-          (edge) =>
-            edge.source === params.source &&
-            edge.sourceHandle === params.sourceHandle
+    setEdges((edgesSnapshot) => {
+      // Aynı source handle'dan çıkan mevcut bağlantıyı bul
+      const existingEdgeIndex = edgesSnapshot.findIndex(
+        (edge) =>
+          edge.source === params.source &&
+          edge.sourceHandle === params.sourceHandle
+      );
+
+      // Eğer aynı source handle'dan başka bir bağlantı varsa, onu kaldır
+      let updatedEdges = edgesSnapshot;
+      if (existingEdgeIndex !== -1) {
+        updatedEdges = edgesSnapshot.filter(
+          (_, index) => index !== existingEdgeIndex
         );
+      }
 
-        // Eğer aynı source handle'dan başka bir bağlantı varsa, onu kaldır
-        let updatedEdges = edgesSnapshot;
-        if (existingEdgeIndex !== -1) {
-          updatedEdges = edgesSnapshot.filter(
-            (_, index) => index !== existingEdgeIndex
-          );
-        }
-
-        // Yeni bağlantıyı ekle
-        return addEdge(params, updatedEdges);
-      });
-    },
-    []
-  );
+      // Yeni bağlantıyı ekle
+      return addEdge(params, updatedEdges);
+    });
+  }, []);
 
   const selectedManualTrigger = useMemo(() => {
     const manualTriggers = nodes.filter(
@@ -138,6 +136,7 @@ export default function PipelineEditor() {
       <ReactFlow
         colorMode={theme as unknown as ColorMode}
         edges={edges}
+        edgeTypes={edgeComponents}
         fitView
         nodes={nodes}
         nodeTypes={nodeComponents}

@@ -1,9 +1,6 @@
 import { useReactFlow } from "@xyflow/react";
 import { useCallback } from "react";
-import {
-  canDeleteNode,
-  normalizeNodes,
-} from "../lib/utils/node-management";
+import { canDeleteNode, normalizeNodes } from "../lib/utils/node-management";
 
 /**
  * Pipeline node yönetimi için custom hook
@@ -39,4 +36,3 @@ export function usePipelineNodeManagement() {
     deleteNode,
   };
 }
-
