@@ -1,6 +1,7 @@
 import { useInngestSubscription } from "@inngest/realtime/hooks";
 import type { NodeType } from "@osman-boru/validation";
 import { useEffect, useState } from "react";
+import { executionContextStore } from "@/features/pipelines/lib/execution-context-store";
 import { tokenFetcher } from "./token-fetcher";
 
 type UseExecutionContextProps = {
@@ -45,10 +46,18 @@ export function useExecutionContext({
         return 0;
       })[0];
 
-    if (latestMessage?.kind === "data" && latestMessage.data.executionContext) {
-      setExecutionContext(
-        latestMessage.data.executionContext as Record<string, unknown>
-      );
+    if (latestMessage?.kind === "data") {
+      const ctx = latestMessage.data.executionContext as
+        | Record<string, unknown>
+        | undefined;
+      if (ctx) {
+        setExecutionContext(ctx);
+        executionContextStore.set(nodeId, ctx);
+      } else {
+        // Clear if no context provided
+        setExecutionContext(undefined);
+        executionContextStore.set(nodeId, undefined);
+      }
     }
   }, [data, nodeId, channel, topic]);
 
