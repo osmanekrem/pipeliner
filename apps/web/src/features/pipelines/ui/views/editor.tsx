@@ -86,11 +86,10 @@ export default function PipelineEditor() {
     },
     [editor]
   );
-  const onEdgesChange = useCallback(
-    (changes: EdgeChange[]) =>
-      setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
-    []
-  );
+  const onEdgesChange = useCallback((changes: EdgeChange[]) => {
+    console.log(changes, edges);
+    setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot));
+  }, []);
   const onConnect = useCallback((params: Connection) => {
     if (!(params.source && params.target)) return;
 

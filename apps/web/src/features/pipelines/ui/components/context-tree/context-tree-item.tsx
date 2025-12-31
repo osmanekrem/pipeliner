@@ -1,5 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { DataTypeIcon } from "@/components/datatype-icon";
 import { cn, filterInternalKeys } from "@/lib/utils";
 
 type ContextTreeProps = Readonly<{
@@ -96,18 +97,22 @@ function renderPrimitiveValue({
 }) {
   const displayValue = getDisplayValue(value);
 
+  const Icon = DataTypeIcon({ dataType: typeof value });
   return (
     <div
       className="flex items-center gap-1 py-0.5 text-xs"
       style={{ paddingLeft: `${indent}px` }}
     >
+      <span
+        className="flex items-center gap-0.5 text-muted-foreground"
+        title={typeof value}
+      >
+        <Icon className="inline-block size-2.5" />
+      </span>
       <span className="font-medium text-muted-foreground">{name}:</span>
       <code className="rounded bg-muted px-1 py-0.5 font-mono text-[11px] text-foreground">
         {displayValue}
       </code>
-      <span className="text-[10px] text-muted-foreground">
-        ({typeof value})
-      </span>
     </div>
   );
 }
@@ -129,6 +134,7 @@ function renderArrayNode({
   level: number;
   currentPath: string;
 }) {
+  const Icon = DataTypeIcon({ dataType: "array" });
   return (
     <div>
       <button
@@ -143,9 +149,15 @@ function renderArrayNode({
             isExpanded && "rotate-90"
           )}
         />
+        <span
+          className="flex items-center gap-0.5 text-muted-foreground"
+          title={typeof value}
+        >
+          <Icon className="inline-block size-2.5" />
+        </span>
         <span className="font-medium text-muted-foreground">{name}:</span>
         <span className="text-[10px] text-muted-foreground">
-          Array({value.length})
+          {value.length} item{value.length !== 1 ? "s" : ""}
         </span>
       </button>
       {isExpanded && (
@@ -195,6 +207,7 @@ function renderObjectNode({
   currentPath: string;
 }) {
   const entries = filterInternalKeys(value);
+  const Icon = DataTypeIcon({ dataType: "object" });
 
   return (
     <div>
@@ -210,10 +223,13 @@ function renderObjectNode({
             isExpanded && "rotate-90"
           )}
         />
-        <span className="font-medium text-muted-foreground">{name}:</span>
-        <span className="text-[10px] text-muted-foreground">
-          Object{entries.length > 0 ? ` (${entries.length})` : ""}
+        <span
+          className="flex items-center gap-0.5 text-muted-foreground"
+          title={typeof value}
+        >
+          <Icon className="inline-block size-2.5" />
         </span>
+        <span className="font-medium text-muted-foreground">{name}</span>
       </button>
       {isExpanded && (
         <div>

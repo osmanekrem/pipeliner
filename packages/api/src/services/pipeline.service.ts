@@ -59,7 +59,7 @@ export const pipelineService = (
         id: edge.id,
         source: edge.sourceNodeId,
         target: edge.targetNodeId,
-        sorceHandle: edge.sorceOutput,
+        sourceHandle: edge.sourceOutput,
         targetHandle: edge.targetInput,
       }));
       return { nodes, edges, id: pipeline.id, name: pipeline.name };

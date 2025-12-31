@@ -1,6 +1,7 @@
 import type { EditorView } from "@codemirror/view";
 import CodeMirror from "@uiw/react-codemirror";
 import { useEffect, useMemo, useRef } from "react";
+import { cn } from "@/lib/utils";
 import { useExpressionEvaluation } from "../hooks/use-expression-evaluation";
 import { usePanelPosition } from "../hooks/use-panel-position";
 import { usePanelVisibility } from "../hooks/use-panel-visibility";
@@ -20,8 +21,11 @@ export function AdvancedCodeMirror({
   onChange,
   context = {},
   ref,
+  hideComputedValue = false,
 }: AdvancedCodeMirrorProps & {
   ref?: React.Ref<AdvancedCodeMirrorRef>;
+} & {
+  hideComputedValue?: boolean;
 }) {
   const codeMirrorRef = useRef<{ editor: HTMLDivElement | null }>({
     editor: null,
@@ -95,7 +99,7 @@ export function AdvancedCodeMirror({
   return (
     <div className="flex w-full flex-col">
       <div
-        className="w-full [&_.cm-editor]:dark:bg-input/30"
+        className={cn("w-full [&_.cm-editor]:dark:bg-input/30")}
         data-error={globalError ? "true" : "false"}
         data-panel-open={isPanelOpen ? "true" : "false"}
         ref={(el) => {
@@ -116,7 +120,9 @@ export function AdvancedCodeMirror({
         position={panelPosition}
         previewValue={previewValue}
       />
-      <PreviewFooter globalError={globalError} previewValue={previewValue} />
+      {!hideComputedValue && (
+        <PreviewFooter globalError={globalError} previewValue={previewValue} />
+      )}
     </div>
   );
 }

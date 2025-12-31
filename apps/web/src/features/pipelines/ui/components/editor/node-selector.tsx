@@ -3,6 +3,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { type Edge, useReactFlow, type XYPosition } from "@xyflow/react";
 import {
   CodeIcon,
+  GitBranchIcon,
   GlobeIcon,
   MousePointerIcon,
   WebhookIcon,
@@ -109,6 +110,12 @@ export const executionNodes: NodeTypeOption[] = [
     label: "JavaScript",
     description: "Execute JavaScript code",
     icon: CodeIcon,
+  },
+  {
+    type: nodeTypeSchema.enum.IF,
+    label: "IF Condition",
+    description: "Branch execution based on conditions",
+    icon: GitBranchIcon,
   },
 ];
 

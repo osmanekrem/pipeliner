@@ -14,8 +14,9 @@ export function ButtonHandle({
   showButton = true,
   position = Position.Bottom,
   children,
+  label,
   ...props
-}: HandleProps & { showButton?: boolean }) {
+}: HandleProps & { showButton?: boolean; label?: string }) {
   const wrapperClassName = wrapperClassNames[position || Position.Bottom];
   const vertical = position === Position.Top || position === Position.Bottom;
 
@@ -32,6 +33,15 @@ export function ButtonHandle({
             {children}
           </div>
         </div>
+      )}
+      {label && (
+        <p
+          className={
+            "!text-[6px] pointer-events-none absolute bottom-0 flex items-center px-1.5 py-0.5"
+          }
+        >
+          {label}
+        </p>
       )}
     </BaseHandle>
   );

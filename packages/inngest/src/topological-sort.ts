@@ -1,6 +1,11 @@
-import type { Node } from "@osman-boru/db/src/index";
-import type { Edge } from "@osman-boru/validation";
+import type { Edge, Node } from "@osman-boru/db";
 import toposort from "toposort";
+
+// IF node branch info stored in context during execution
+export type IfBranchInfo = {
+  nodeId: string;
+  branch: "true" | "false";
+};
 
 function buildAdjacencyMap(edges: Edge[]): Map<string, Set<string>> {
   const adjacencyMap = new Map<string, Set<string>>();
@@ -116,3 +121,67 @@ export const topologicalSort = (
     triggerNode
   );
 };
+
+/**
+ * Get the next nodes to execute after an IF node based on the branch result
+ * This is used during execution to determine which path to follow
+ */
+export function getNextNodesAfterIf(
+  ifNodeId: string,
+  branch: "true" | "false",
+  nodes: Node[],
+  edges: Edge[]
+): Node[] {
+  const expectedHandle = `source-${branch}`;
+  const nextEdges = edges.filter(
+    (edge) => edge.source === ifNodeId && edge.sourceHandle === expectedHandle
+  );
+
+  const nextNodeIds = nextEdges.map((edge) => edge.target);
+  const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+
+  return nextNodeIds
+    .map((id) => nodeMap.get(id))
+    .filter((node): node is Node => node !== undefined);
+}
+
+/**
+ * Get nodes that should be skipped because they are on the wrong IF branch
+ * This helps identify nodes that won't be executed
+ */
+export function getSkippedIfBranchNodes(
+  ifNodeId: string,
+  selectedBranch: "true" | "false",
+  _nodes: Node[],
+  edges: Edge[]
+): Set<string> {
+  const skippedNodes = new Set<string>();
+  const skippedHandle = `source-${selectedBranch === "true" ? "false" : "true"}`;
+
+  // Find edges from the IF node that go to the skipped branch
+  const skippedEdges = edges.filter(
+    (edge) => edge.source === ifNodeId && edge.sourceHandle === skippedHandle
+  );
+
+  // BFS to find all nodes reachable from the skipped branch
+  const queue = skippedEdges.map((edge) => edge.target);
+
+  while (queue.length > 0) {
+    const currentId = queue.shift();
+    if (!currentId || skippedNodes.has(currentId)) {
+      continue;
+    }
+
+    skippedNodes.add(currentId);
+
+    // Find all edges from this node
+    const outgoingEdges = edges.filter((edge) => edge.source === currentId);
+    for (const edge of outgoingEdges) {
+      if (!skippedNodes.has(edge.target)) {
+        queue.push(edge.target);
+      }
+    }
+  }
+
+  return skippedNodes;
+}

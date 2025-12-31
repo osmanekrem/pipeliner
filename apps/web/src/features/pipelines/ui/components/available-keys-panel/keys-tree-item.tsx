@@ -84,6 +84,7 @@ export function KeysTreeItem({
         name={name}
         onClick={handleClick}
         onDragStart={handleDragStart}
+        value={value}
         valueType={typeof value}
       />
     );

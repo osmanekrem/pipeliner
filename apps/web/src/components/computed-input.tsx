@@ -6,9 +6,9 @@ import {
   type AdvancedCodeMirrorRef,
 } from "@/components/codemirror/components/codemirror";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAvailableVariables } from "@/features/pipelines/lib/utils/get-available-variables";
 import { useCodeMirrorContext } from "@/features/pipelines/ui/components/editor/codemirror-context";
+import { cn } from "@/lib/utils";
 
 export interface ComputedInputProps
   extends Omit<ComponentProps<"input">, "onChange" | "value"> {
@@ -19,6 +19,7 @@ export interface ComputedInputProps
   readonly nodes?: Node[];
   readonly edges?: Edge[];
   readonly executionContext?: Record<string, unknown>;
+  hideComputedValue?: boolean;
 }
 
 export default function ComputedInput({
@@ -29,6 +30,7 @@ export default function ComputedInput({
   edges = [],
   executionContext,
   className,
+  hideComputedValue = false,
   ...inputProps
 }: ComputedInputProps) {
   const [activeTab, setActiveTab] = useState<"fixed" | "computed">("fixed");
@@ -177,40 +179,55 @@ export default function ComputedInput({
   };
 
   return (
-    <Tabs
-      className={className}
-      onValueChange={handleTabChange}
-      value={activeTab}
-    >
-      <TabsList size="sm">
-        <TabsTrigger size="sm" value="fixed">
-          Fixed
-        </TabsTrigger>
-        <TabsTrigger size="sm" value="computed">
-          Computed
-        </TabsTrigger>
-      </TabsList>
-      <TabsContent value="fixed">
+    <div className={cn("group relative w-full", className)}>
+      <div className="ro absolute right-0 bottom-[100%] z-10 hidden rounded-md bg-background group-focus-within:block group-hover:block">
+        <button onClick={() => handleTabChange("fixed")} type="button">
+          <span
+            className={cn(
+              "rounded-l-md border bg-background px-1.5 py-0.5 text-xs",
+              activeTab === "fixed"
+                ? "bg-muted font-medium underline"
+                : "text-muted-foreground"
+            )}
+          >
+            Fixed
+          </span>
+        </button>
+        <button onClick={() => handleTabChange("computed")} type="button">
+          <span
+            className={cn(
+              "rounded-r-md border bg-background px-1.5 py-0.5 text-xs",
+              activeTab === "computed"
+                ? "bg-muted font-medium underline"
+                : "text-muted-foreground"
+            )}
+          >
+            Computed
+          </span>
+        </button>
+      </div>
+      {activeTab === "fixed" && (
         <Input
           {...inputProps}
           onChange={handleFixedChange}
           ref={inputRef}
           value={value}
         />
-      </TabsContent>
-      <TabsContent value="computed">
+      )}
+      {activeTab === "computed" && (
         <div
           onFocus={() => setActiveCodeMirror(inputId)}
           onMouseDown={() => setActiveCodeMirror(inputId)}
         >
           <AdvancedCodeMirror
             context={previousNodeContext ?? {}}
+            hideComputedValue={hideComputedValue}
             onChange={handleComputedChange}
             ref={codeMirrorRef}
             value={value}
           />
         </div>
-      </TabsContent>
-    </Tabs>
+      )}
+    </div>
   );
 }

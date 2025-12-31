@@ -1,4 +1,5 @@
 import { ChevronRight } from "lucide-react";
+import { DataTypeIcon } from "@/components/datatype-icon";
 import { cn } from "@/lib/utils";
 
 type ExpandableItemHeaderProps = {
@@ -10,6 +11,7 @@ type ExpandableItemHeaderProps = {
   readonly onClick: (e: React.MouseEvent) => void;
   readonly onDragStart: (e: React.DragEvent) => void;
   readonly suffix?: string;
+  readonly valueType: string;
 };
 
 export function ExpandableItemHeader({
@@ -21,7 +23,9 @@ export function ExpandableItemHeader({
   onClick,
   onDragStart,
   suffix,
+  valueType,
 }: ExpandableItemHeaderProps) {
+  const Icon = DataTypeIcon({ dataType: valueType });
   return (
     <div
       className="flex items-center gap-1 rounded py-1 text-xs hover:bg-muted/50"
@@ -39,6 +43,12 @@ export function ExpandableItemHeader({
           )}
         />
       </button>
+      <span
+        className="flex items-center gap-0.5 text-muted-foreground"
+        title={valueType}
+      >
+        <Icon className="inline-block size-2.5" />
+      </span>
       <button
         className="cursor-grab font-medium font-mono text-foreground hover:text-primary active:cursor-grabbing"
         draggable

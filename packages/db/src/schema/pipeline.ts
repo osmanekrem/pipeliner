@@ -27,6 +27,7 @@ export const nodeType = pgEnum("node_type", [
   "WEBHOOK_TRIGGER",
   "GEMINI",
   "JAVASCRIPT",
+  "IF",
 ]);
 
 export const node = pgTable("node", {
@@ -65,7 +66,7 @@ export const edge = pgTable("edge", {
   targetNodeId: text("target_node_id")
     .notNull()
     .references(() => node.id, { onDelete: "cascade" }),
-  sorceOutput: text("sorce_output_id").default("main"),
+  sourceOutput: text("source_output_id").default("main"),
   targetInput: text("target_input_id").default("main"),
 
   createdAt: timestamp("created_at")

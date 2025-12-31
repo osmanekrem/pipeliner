@@ -159,7 +159,7 @@ export const pipelineRepository = (drizzle: DrizzleType = db) => ({
         pipelineId: data.id,
         sourceNodeId: e.source,
         targetNodeId: e.target,
-        sorceOutput: e.sourceHandle ?? "main",
+        sourceOutput: e.sourceHandle ?? "main",
         targetInput: e.targetHandle ?? "main",
       }));
 

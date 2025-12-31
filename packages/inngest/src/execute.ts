@@ -6,6 +6,7 @@ import type { NodeType } from "@osman-boru/validation";
 import { NonRetriableError } from "inngest";
 import {
   httpRequestChannel,
+  ifChannel,
   javascriptChannel,
   manualTriggerChannel,
   webhookTriggerChannel,
@@ -30,6 +31,8 @@ function getChannelForNodeType(nodeType: NodeType) {
       return manualTriggerChannel; // gemini uses its own channel but handled in executor
     case "JAVASCRIPT":
       return javascriptChannel;
+    case "IF":
+      return ifChannel;
     default:
       return manualTriggerChannel;
   }
@@ -114,6 +117,54 @@ function processExecutorResult(
   return { context, executionOrder: updatedExecutionOrder };
 }
 
+type Edge = { source: string; target: string; sourceHandle?: string | null };
+
+/**
+ * Process IF node result and mark nodes on the wrong branch as skipped
+ */
+function processIfNodeBranch(
+  nodeId: string,
+  context: PipelineContext,
+  edges: Edge[],
+  skippedNodes: Set<string>
+): void {
+  const ifBranchData = context.__ifBranch;
+  if (!ifBranchData) {
+    return;
+  }
+
+  const ifBranch = ifBranchData as { nodeId: string; branch: "true" | "false" };
+  if (ifBranch.nodeId !== nodeId) {
+    return;
+  }
+
+  const wrongBranch = ifBranch.branch === "true" ? "false" : "true";
+  const wrongHandle = `source-${wrongBranch}`;
+
+  // Find all edges from the IF node that go to the wrong branch
+  const wrongBranchEdges = edges.filter(
+    (edge) => edge.source === nodeId && edge.sourceHandle === wrongHandle
+  );
+
+  // BFS to find all reachable nodes from wrong branch
+  const queue = wrongBranchEdges.map((edge) => edge.target);
+  while (queue.length > 0) {
+    const currentId = queue.shift();
+    if (!currentId || skippedNodes.has(currentId)) {
+      continue;
+    }
+    skippedNodes.add(currentId);
+
+    // Find outgoing edges from this node
+    const outgoingEdges = edges.filter((edge) => edge.source === currentId);
+    for (const edge of outgoingEdges) {
+      if (!skippedNodes.has(edge.target)) {
+        queue.push(edge.target);
+      }
+    }
+  }
+}
+
 export const executePipeline = inngestClient.createFunction(
   {
     id: "execute-pipeline",
@@ -139,6 +190,7 @@ export const executePipeline = inngestClient.createFunction(
     event: "pipelines/execute.pipeline",
     channels: [
       httpRequestChannel,
+      ifChannel,
       javascriptChannel,
       manualTriggerChannel,
       webhookTriggerChannel,
@@ -202,7 +254,15 @@ export const executePipeline = inngestClient.createFunction(
       ? (initialExecutionOrder as string[])
       : [];
 
+    // Track which nodes should be skipped due to IF branches
+    const skippedNodes = new Set<string>();
+
     for (const node of sortedNodes) {
+      // Skip nodes that are on a non-selected IF branch
+      if (skippedNodes.has(node.id)) {
+        continue;
+      }
+
       const nodeData = node.data as Record<string, unknown>;
       const variableName = nodeData.variableName as string | undefined;
       const contextWithMetadata = prepareContextWithMetadata(
@@ -230,6 +290,11 @@ export const executePipeline = inngestClient.createFunction(
       );
       context = result.context;
       executionOrder = result.executionOrder;
+
+      // If this was an IF node, determine which branch to skip
+      if (node.type === "IF" && context.__ifBranch) {
+        processIfNodeBranch(node.id, context, pipeline.edges, skippedNodes);
+      }
     }
 
     await step.run("update-execution-success", async () => {

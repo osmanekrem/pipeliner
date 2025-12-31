@@ -32,7 +32,8 @@ export function renderArrayValue(
           onClick={onClick}
           onDragStart={onDragStart}
           onToggle={onToggle}
-          suffix={`[Array(${value.length})]`}
+          suffix={`${value.length} item${value.length !== 1 ? "s" : ""}`}
+          valueType="array"
         />
         {isExpanded && value.length > 0 && (
           <div>
@@ -94,7 +95,7 @@ export function renderObjectValue(
           onClick={onClick}
           onDragStart={onDragStart}
           onToggle={onToggle}
-          suffix={entries.length > 0 ? `(${entries.length} keys)` : undefined}
+          valueType="object"
         />
         {isExpanded && (
           <div>
